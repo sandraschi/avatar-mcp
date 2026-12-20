@@ -19,10 +19,16 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 # Internal imports
+from avatarmcp import web_routes
+from avatarmcp.activity_log import ActivityLogHandler, activity_log
 from avatarmcp.server import AvatarMCPServer
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+# Mirror backend logs (INFO and up) into the buffer the webapp's Logging page reads.
+if not any(isinstance(h, ActivityLogHandler) for h in logging.getLogger().handlers):
+    logging.getLogger().addHandler(ActivityLogHandler(activity_log))
 
 # Global server state
 mcp_srv: AvatarMCPServer | None = None
@@ -64,6 +70,11 @@ app = FastAPI(
     version="2026.2.17",
     lifespan=lifespan,
 )
+
+# Endpoints for the web pages (tool calls, emotion/animation/audio state, visualizer, logs, chat).
+web_routes.get_server = lambda: mcp_srv
+web_routes.llm_settings = _llm_settings
+app.include_router(web_routes.router)
 
 app.add_middleware(
     CORSMiddleware,

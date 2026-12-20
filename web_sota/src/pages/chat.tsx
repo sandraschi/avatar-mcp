@@ -82,10 +82,17 @@ export function Chat() {
           message: text,
           system_prompt: personalityPrompt,
           context: { history },
+          // Model picked on the Settings page (stored there in localStorage).
+          provider: localStorage.getItem("llm_provider") || undefined,
+          model: localStorage.getItem("llm_model") || undefined,
         }),
       });
 
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        // The backend explains what's wrong (e.g. no Ollama/LM Studio running): show that.
+        const detail = await response.json().catch(() => null);
+        throw new Error(detail?.message || detail?.detail || `HTTP ${response.status}`);
+      }
 
       const data = await response.json();
       const reply = data.reply || data.response || "No response from model.";
@@ -98,10 +105,13 @@ export function Chat() {
       const withReply = [...updated, assistantMsg];
       setMessages(withReply);
       saveMessages(withReply);
-    } catch {
+    } catch (err) {
+      const reason = err instanceof Error && !err.message.startsWith("Failed to fetch") ? err.message : "";
       const errMsg: Message = {
         role: "assistant",
-        content: "Request failed. Check that the backend is running and an LLM provider (Ollama/LM Studio) is configured.",
+        content:
+          reason ||
+          "Request failed. Check that the backend is running and an LLM provider (Ollama/LM Studio) is configured.",
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       const withError = [...updated, errMsg];
