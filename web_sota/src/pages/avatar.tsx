@@ -488,7 +488,14 @@ export function Avatar() {
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = Math.min(2, Math.max(0.5, rate || 1));
       utterance.pitch = Math.min(2, Math.max(0, pitch || 1));
-      utterance.onend = finish;
+      const startedAt = now();
+      // With no voice installed (embedded browsers), "end" fires at once without any sound:
+      // an end far too early to have been spoken still gets the estimated mouth movement.
+      utterance.onend = () => {
+        const elapsedMs = (now() - startedAt) * 1000;
+        if (elapsedMs < estimateMs * 0.3) setTimeout(finish, estimateMs - elapsedMs);
+        else finish();
+      };
       // Browsers can refuse speech before the first click on the page: still move the mouth.
       utterance.onerror = () => setTimeout(finish, estimateMs);
       synth.speak(utterance);

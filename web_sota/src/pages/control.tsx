@@ -98,20 +98,22 @@ export function Control() {
       .finally(() => setTimeout(() => setSendStatus("idle"), 2000));
   };
 
-  const sendBoneData = () => {
+  const sendBones = (bones: BoneRotations) => {
     setSendStatus("sending");
     fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: "unity_integration",
-        arguments: { operation: "control_animation", action: "play", bones: boneRotations }
+        arguments: { operation: "control_animation", action: "play", bones }
       }),
     })
       .then(r => setSendStatus(r.ok ? "ok" : "error"))
       .catch(() => setSendStatus("error"))
       .finally(() => setTimeout(() => setSendStatus("idle"), 2000));
   };
+
+  const sendBoneData = () => sendBones(boneRotations);
 
   const sendMorphData = () => {
     fetch("/api/v1/call", {
@@ -175,7 +177,7 @@ export function Control() {
               </button>
             ))}
             <button
-              onClick={() => { setActivePreset(null); setBoneRotations({}); }}
+              onClick={() => { setActivePreset(null); setBoneRotations({}); sendBones({}); }}
               className="px-3 py-1.5 rounded-md text-sm font-mono border border-slate-700 text-slate-500 hover:text-red-400 hover:border-red-500/30 transition-all flex items-center gap-1"
             >
               <RotateCcw className="h-3 w-3" /> Reset

@@ -40,11 +40,11 @@ export function Settings() {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label className="text-slate-400 text-[10px] uppercase font-bold">Backend API Port</Label>
-                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10792" readOnly />
+                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10793" readOnly />
                         </div>
                         <div className="space-y-2">
                             <Label className="text-slate-400 text-[10px] uppercase font-bold">Frontend Web Port</Label>
-                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10702" readOnly />
+                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10792" readOnly />
                         </div>
                         <div className="pt-2">
                             <Button className="w-full bg-blue-600 hover:bg-blue-700">Rebind Ports</Button>
@@ -116,7 +116,13 @@ function LLMSettings() {
             <select
                 className="h-9 w-full rounded-md border border-slate-800 bg-slate-900 px-3 text-sm text-slate-100"
                 value={selectedProvider}
-                onChange={(e) => { setSelectedProvider(e.target.value); save(e.target.value, ""); }}
+                onChange={(e) => {
+                    // Save the model the list now shows, not an empty one.
+                    const first = (providers[e.target.value] || [])[0]?.name || "";
+                    setSelectedProvider(e.target.value);
+                    setSelectedModel(first);
+                    save(e.target.value, first);
+                }}
             >
                 <option value="ollama">Ollama</option>
                 <option value="lm_studio">LM Studio</option>
