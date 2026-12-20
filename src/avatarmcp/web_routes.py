@@ -243,10 +243,12 @@ async def _get_json(url: str, timeout: float = 4.0) -> Any:
 async def _list_models() -> dict[str, list[dict[str, Any]]]:
     ollama = await _get_json(f"{OLLAMA_BASE_URL}/api/tags") or {}
     lms = await _get_json(f"{LMSTUDIO_BASE_URL}/v1/models") or {}
-    return {
-        "ollama": [{"name": m.get("name") or m.get("model", "")} for m in ollama.get("models") or []],
-        "lm_studio": [{"name": m.get("id", "")} for m in lms.get("data") or []],
+    names = {
+        "ollama": [m.get("name") or m.get("model", "") for m in ollama.get("models") or []],
+        "lm_studio": [m.get("id", "") for m in lms.get("data") or []],
     }
+    # Embedding models are listed by both servers but cannot chat.
+    return {p: [{"name": n} for n in ns if n and "embed" not in n.lower()] for p, ns in names.items()}
 
 
 @router.get("/api/llm/providers")

@@ -285,6 +285,19 @@ def test_llm_providers_and_chat(client, monkeypatch):
     assert posted["json"]["messages"] == [{"role": "system", "content": "Be nice"}, {"role": "user", "content": "hi"}]
 
 
+def test_llm_providers_leave_out_embedding_models(client, monkeypatch):
+    async def fake_get_json(url, timeout=4.0):
+        if url.endswith("/api/tags"):
+            return {"models": [{"name": "nomic-embed-text:latest"}, {"name": "llama3.2:3b"}]}
+        return {"data": [{"id": "text-embedding-nomic-embed-text-v1.5"}, {"id": "google/gemma-4-e4b"}]}
+
+    monkeypatch.setattr(web_routes, "_get_json", fake_get_json)
+    assert client.get("/api/llm/providers").json() == {
+        "ollama": [{"name": "llama3.2:3b"}],
+        "lm_studio": [{"name": "google/gemma-4-e4b"}],
+    }
+
+
 def test_chat_without_any_llm_is_503(client, monkeypatch):
     async def nothing(url, timeout=4.0):
         return None
