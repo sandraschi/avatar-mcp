@@ -33,19 +33,25 @@ class ActivityLog:
         self.max_entries = max_entries
         self._entries: deque[dict[str, Any]] = deque(maxlen=max_entries)
         self._lock = threading.Lock()
+        self._last_micros = 0
 
     def add(self, level: str, kind: str, detail: str, meta: dict | None = None) -> str:
-        now = time.time()
-        entry_id = f"{now:.6f}.{uuid4().hex[:6]}"
-        entry = {
-            "id": entry_id,
-            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(now)) + f".{int(now * 1e6) % 1_000_000:06d}Z",
-            "level": level.upper(),
-            "kind": kind,
-            "detail": detail,
-            "meta": meta or {},
-        }
         with self._lock:
+            # time.time() can tick as coarsely as ~15 ms on Windows, so several entries
+            # may share a reading; bump by 1 us so ids stay strictly increasing and
+            # after_id tailing never drops entries.
+            micros = max(int(time.time() * 1e6), self._last_micros + 1)
+            self._last_micros = micros
+            sec, frac = divmod(micros, 1_000_000)
+            entry_id = f"{sec}.{frac:06d}.{uuid4().hex[:6]}"
+            entry = {
+                "id": entry_id,
+                "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(sec)) + f".{frac:06d}Z",
+                "level": level.upper(),
+                "kind": kind,
+                "detail": detail,
+                "meta": meta or {},
+            }
             self._entries.append(entry)
         return entry_id
 
