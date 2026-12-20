@@ -33,7 +33,7 @@ export function Artifacts() {
 
     const scan = () => {
         setScanning(true);
-        fetch("http://127.0.0.1:10793/api/v1/call", {
+        fetch("/api/v1/call", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -51,7 +51,7 @@ export function Artifacts() {
     };
 
     const deposit = (file_path: string) => {
-        fetch("http://127.0.0.1:10793/api/v1/call", {
+        fetch("/api/v1/call", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -71,7 +71,7 @@ export function Artifacts() {
             setScanning(true);
             try {
                 // Fetch status first
-                const statusRes = await fetch("http://127.0.0.1:10793/api/v1/call", {
+                const statusRes = await fetch("/api/v1/call", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -86,7 +86,7 @@ export function Artifacts() {
                 }
 
                 // Initial scan
-                const scanRes = await fetch("http://127.0.0.1:10793/api/v1/call", {
+                const scanRes = await fetch("/api/v1/call", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({

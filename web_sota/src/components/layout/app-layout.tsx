@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
 // import { Toaster } from '@/components/ui/toaster';
@@ -8,13 +8,14 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
-    const [collapsed, setCollapsed] = useState(false);
-
-    // Persist sidebar state
-    useEffect(() => {
-        const stored = localStorage.getItem('sidebar-collapsed');
-        if (stored !== null) setCollapsed(stored === 'true');
-    }, []);
+    // Persisted sidebar state, read once on first render.
+    const [collapsed, setCollapsed] = useState(() => {
+        try {
+            return localStorage.getItem('sidebar-collapsed') === 'true';
+        } catch {
+            return false;
+        }
+    });
 
     const handleToggle = () => {
         const newState = !collapsed;

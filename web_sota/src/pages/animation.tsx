@@ -65,18 +65,18 @@ export function Animation() {
 
   useEffect(() => {
     // Try to fetch real clip list from backend
-    fetch("http://127.0.0.1:10793/api/v1/animation/clips")
+    fetch("/api/v1/animation/clips")
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d?.clips) setClips(d.clips); })
       .catch(() => { }); // falls back to mock data
 
-    fetch("http://127.0.0.1:10793/api/v1/animation/playback")
+    fetch("/api/v1/animation/playback")
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d) setPlayback(d); })
       .catch(() => { });
 
     const iv = setInterval(() => {
-      fetch("http://127.0.0.1:10793/api/v1/animation/playback")
+      fetch("/api/v1/animation/playback")
         .then(r => r.ok ? r.json() : null)
         .then(d => { if (d) setPlayback(d); })
         .catch(() => { });
@@ -85,7 +85,7 @@ export function Animation() {
   }, []);
 
   const sendCmd = (action: string, payload: Record<string, unknown> = {}) => {
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

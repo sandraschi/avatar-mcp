@@ -65,13 +65,13 @@ export function Emotion() {
   const [activePreset, setActivePreset] = useState("neutral");
 
   useEffect(() => {
-    fetch("http://127.0.0.1:10793/api/v1/emotion/state")
+    fetch("/api/v1/emotion/state")
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d) setState(d); })
       .catch(() => { });
 
     const iv = setInterval(() => {
-      fetch("http://127.0.0.1:10793/api/v1/emotion/state")
+      fetch("/api/v1/emotion/state")
         .then(r => r.ok ? r.json() : null)
         .then(d => { if (d) setState(d); })
         .catch(() => { });
@@ -83,7 +83,7 @@ export function Emotion() {
     setActivePreset(key);
     const exprs = Object.fromEntries(EXPRESSION_SLIDERS.map(s => [s.key, s.key === key ? 1.0 : 0]));
     setState(p => ({ ...p, expressions: exprs, dominant: key, intensity: 1.0 }));
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -95,7 +95,7 @@ export function Emotion() {
 
   const setExpr = (key: string, val: number) => {
     setState(p => ({ ...p, expressions: { ...p.expressions, [key]: val } }));
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -108,7 +108,7 @@ export function Emotion() {
   const toggleFlag = (flag: "auto_blink" | "auto_eye_movement" | "voice_reactive") => {
     const val = !state[flag];
     setState(p => ({ ...p, [flag]: val }));
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -122,7 +122,7 @@ export function Emotion() {
     const exprs = Object.fromEntries(EXPRESSION_SLIDERS.map(s => [s.key, 0]));
     setState(p => ({ ...p, expressions: exprs, dominant: "neutral", intensity: 0 }));
     setActivePreset("neutral");
-    fetch("http://127.0.0.1:10793/api/v1/emotion/reset", { method: "POST" }).catch(() => { });
+    fetch("/api/v1/emotion/reset", { method: "POST" }).catch(() => { });
   };
 
   return (

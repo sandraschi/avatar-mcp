@@ -72,13 +72,13 @@ export function Audio() {
   const [ttsStatus, setTtsStatus] = useState<"idle" | "generating" | "playing" | "error">("idle");
 
   useEffect(() => {
-    fetch("http://127.0.0.1:10793/api/v1/audio/state")
+    fetch("/api/v1/audio/state")
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (d) setAudioState(d); })
       .catch(() => { });
 
     const iv = setInterval(() => {
-      fetch("http://127.0.0.1:10793/api/v1/audio/state")
+      fetch("/api/v1/audio/state")
         .then(r => r.ok ? r.json() : null)
         .then(d => { if (d) setAudioState(d); })
         .catch(() => { });
@@ -88,7 +88,7 @@ export function Audio() {
 
   const patch = (updates: Partial<AudioState>) => {
     setAudioState(p => ({ ...p, ...updates }));
-    fetch("http://127.0.0.1:10793/api/v1/audio/config", {
+    fetch("/api/v1/audio/config", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updates),
@@ -98,7 +98,7 @@ export function Audio() {
   const sendTTS = () => {
     if (!ttsText.trim()) return;
     setTtsStatus("generating");
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

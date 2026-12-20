@@ -60,7 +60,7 @@ export function Visualizer() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:10793/api/v1/visualizer");
+        const res = await fetch("/api/v1/visualizer");
         if (res.ok) {
           const d = await res.json();
           setData(d);

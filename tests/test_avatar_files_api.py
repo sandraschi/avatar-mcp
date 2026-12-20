@@ -10,6 +10,7 @@ def _client(monkeypatch, tmp_path):
     (models / "nested").mkdir(parents=True)
     (models / "Alice.vrm").write_bytes(b"glTF-alice")
     (models / "nested" / "Bob.VRM").write_bytes(b"glTF-bob")
+    (models / "Stub.vrm").write_bytes(b"mock_vrm_data")  # not binary glTF: must be skipped
     (models / "notes.txt").write_text("not a model")
     monkeypatch.setenv("MODELS_DIR", str(models))
     monkeypatch.setattr(http_server, "mcp_srv", None)
@@ -23,6 +24,7 @@ def test_lists_vrm_files_from_models_dir(monkeypatch, tmp_path):
     names = {f["name"] for f in data["files"]}
     assert {"Alice", "Bob"} <= names
     assert "notes" not in names
+    assert "Stub" not in names
     assert str((tmp_path / "models").resolve()) in data["searched"]
     alice = next(f for f in data["files"] if f["name"] == "Alice")
     assert alice["url"] == "/api/v1/avatars/files/Alice"

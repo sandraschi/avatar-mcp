@@ -56,7 +56,7 @@ export function Control() {
   const [activeAvatar, setActiveAvatar] = useState<string>("Loading...");
 
   useEffect(() => {
-    fetch("http://127.0.0.1:10793/api/v1/status")
+    fetch("/api/v1/status")
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (d) setActiveAvatar(d.active_avatars > 0 ? `Avatar #${d.active_avatars}` : "No Avatar Loaded");
@@ -85,7 +85,7 @@ export function Control() {
   const applyPreset = (preset: string) => {
     setActivePreset(preset);
     setSendStatus("sending");
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -100,7 +100,7 @@ export function Control() {
 
   const sendBoneData = () => {
     setSendStatus("sending");
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -114,7 +114,7 @@ export function Control() {
   };
 
   const sendMorphData = () => {
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

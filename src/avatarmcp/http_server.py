@@ -482,12 +482,21 @@ def _vrm_search_dirs() -> list[Path]:
     return unique
 
 
+def _is_glb(path: Path) -> bool:
+    """True for binary glTF (what .vrm files are); filters out placeholders and test stubs."""
+    try:
+        with path.open("rb") as fh:
+            return fh.read(4) == b"glTF"
+    except OSError:
+        return False
+
+
 def _discover_vrm_files() -> dict[str, Path]:
     """Map a URL-safe id to each .vrm file on disk (first occurrence of a name wins)."""
     found: dict[str, Path] = {}
 
     def add(path: Path) -> None:
-        if path.is_file() and path.suffix.lower() == ".vrm":
+        if path.is_file() and path.suffix.lower() == ".vrm" and _is_glb(path):
             found.setdefault(path.stem, path.resolve())
 
     for d in _vrm_search_dirs():
