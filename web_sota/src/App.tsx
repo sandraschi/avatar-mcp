@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/app-layout';
 import { Dashboard } from '@/pages/dashboard';
@@ -22,12 +23,16 @@ import { Workflow } from '@/pages/workflow';
 import { Pipeline } from '@/pages/pipeline';
 import Logging from '@/pages/Logging';
 
+// three.js is heavy: load the 3D avatar page on demand.
+const Avatar = lazy(() => import('@/pages/avatar').then((m) => ({ default: m.Avatar })));
+
 function App() {
   return (
     <Router>
       <AppLayout>
         <Routes>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/avatar" element={<Suspense fallback={null}><Avatar /></Suspense>} />
           <Route path="/control" element={<Control />} />
           <Route path="/animation" element={<Animation />} />
           <Route path="/emotion" element={<Emotion />} />

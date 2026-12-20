@@ -9,10 +9,13 @@ import logging
 import os
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 # Internal imports
@@ -454,6 +457,74 @@ async def list_avatars():
         }
         for mid, model in mcp_srv.loaded_models.items()
     ]
+
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _vrm_search_dirs() -> list[Path]:
+    """Directories scanned for .vrm files, most specific first."""
+    dirs: list[Path] = []
+    manager = getattr(mcp_srv, "vrm_manager", None) if mcp_srv else None
+    if manager is not None and getattr(manager, "models_dir", None):
+        dirs.append(Path(manager.models_dir))
+    if os.environ.get("MODELS_DIR"):
+        dirs.append(Path(os.environ["MODELS_DIR"]))
+    dirs.append(Path.home() / ".avatarmcp" / "models")
+    dirs.extend(_REPO_ROOT / sub for sub in ("models", "examples", "test_assets"))
+    seen: set[Path] = set()
+    unique = []
+    for d in dirs:
+        r = d.expanduser().resolve()
+        if r not in seen:
+            seen.add(r)
+            unique.append(r)
+    return unique
+
+
+def _discover_vrm_files() -> dict[str, Path]:
+    """Map a URL-safe id to each .vrm file on disk (first occurrence of a name wins)."""
+    found: dict[str, Path] = {}
+
+    def add(path: Path) -> None:
+        if path.is_file() and path.suffix.lower() == ".vrm":
+            found.setdefault(path.stem, path.resolve())
+
+    for d in _vrm_search_dirs():
+        if d.is_dir():
+            # Walk manually: rglob("*.vrm") is case-sensitive on Linux and would miss "Model.VRM".
+            for root, _, names in sorted(os.walk(d)):
+                for name in sorted(names):
+                    if name.lower().endswith(".vrm"):
+                        add(Path(root) / name)
+    if mcp_srv:
+        for model in getattr(mcp_srv, "loaded_models", {}).values():
+            fp = getattr(model, "file_path", None)
+            if fp:
+                add(Path(fp))
+    return found
+
+
+@app.get("/api/v1/avatars/files")
+async def list_avatar_files():
+    """List .vrm files the web viewer can load, plus the directories that were searched."""
+    files = _discover_vrm_files()
+    return {
+        "files": [
+            {"id": vid, "name": path.stem, "size": path.stat().st_size, "url": f"/api/v1/avatars/files/{quote(vid)}"}
+            for vid, path in sorted(files.items(), key=lambda kv: kv[0].lower())
+        ],
+        "searched": [str(d) for d in _vrm_search_dirs()],
+    }
+
+
+@app.get("/api/v1/avatars/files/{file_id}")
+async def get_avatar_file(file_id: str):
+    """Serve a discovered .vrm file. Only ids returned by the listing are served (no arbitrary paths)."""
+    path = _discover_vrm_files().get(file_id)
+    if path is None:
+        raise HTTPException(status_code=404, detail=f"VRM '{file_id}' not found")
+    return FileResponse(path, media_type="model/gltf-binary", filename=path.name)
 
 
 @app.post("/api/v1/avatars/{avatar_id}/thumbnail")

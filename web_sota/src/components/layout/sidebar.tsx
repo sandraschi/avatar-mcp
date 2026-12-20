@@ -23,7 +23,8 @@ import {
     Grid,
     ListTodo,
     GitBranch,
-    ScrollText
+    ScrollText,
+    PersonStanding
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -35,6 +36,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     const location = useLocation();
 
     const navItems = [
+        { href: '/avatar', label: 'Avatar', icon: PersonStanding },
         { href: '/', label: 'Overview', icon: LayoutDashboard },
         { href: '/control', label: 'Control Center', icon: Gamepad2 },
         { href: '/animation', label: 'Animation', icon: Clapperboard },
