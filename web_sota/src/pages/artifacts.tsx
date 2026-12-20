@@ -5,7 +5,6 @@ import {
     Download,
     Search,
     ArrowRightLeft,
-    FileCheck,
     AlertCircle,
     Package,
     Boxes
@@ -24,6 +23,7 @@ interface PipelineStatus {
     health: string;
     monitoring_path: string;
     last_scan: string;
+    pipelines?: Record<string, string>;
 }
 
 export function Artifacts() {
@@ -50,18 +50,28 @@ export function Artifacts() {
             .finally(() => setScanning(false));
     };
 
-    const deposit = (file_path: string) => {
+    const deposit = (art: Artifact) => {
+        // Deposit moves the file out of Downloads, so ask first.
+        const dest = status?.pipelines?.[art.suggested_target] ?? art.suggested_target;
+        if (!window.confirm(`Move "${art.name}" out of Downloads into ${dest}?`)) return;
         fetch("/api/v1/call", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 name: "artifact_manager",
-                arguments: { operation: "deposit", file_path }
+                arguments: { operation: "deposit", file_path: art.path }
             }),
         })
             .then(r => r.json())
-            .then(() => scan());
+            .then(d => {
+                if (!d.success) window.alert(d.message || "Deposit failed.");
+                scan();
+            });
     };
+
+    const lastLandfall = artifacts.length > 0
+        ? new Date(Math.max(...artifacts.map(a => a.created)) * 1000).toLocaleString()
+        : "none";
 
     useEffect(() => {
         let mounted = true;
@@ -177,7 +187,7 @@ export function Artifacts() {
                                             </div>
                                         </div>
                                         <button
-                                            onClick={() => deposit(art.path)}
+                                            onClick={() => deposit(art)}
                                             className="flex items-center gap-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 px-3 py-1.5 rounded-lg text-xs font-bold border border-cyan-500/30 transition-all group"
                                         >
                                             <ArrowRightLeft className="h-3 w-3 group-hover:rotate-180 transition-transform duration-500" />
@@ -197,32 +207,32 @@ export function Artifacts() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs text-slate-500">Watcher Node</span>
+                                <span className="text-xs text-slate-500">Backend</span>
                                 <div className="flex items-center gap-1.5">
-                                    <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                                    <span className="text-xs text-emerald-500 font-mono">ONLINE</span>
+                                    <div className={`h-2 w-2 rounded-full ${status ? "bg-emerald-500" : "bg-slate-600"}`} />
+                                    <span className={`text-xs font-mono ${status ? "text-emerald-500" : "text-slate-500"}`}>{status ? "ONLINE" : "OFFLINE"}</span>
                                 </div>
                             </div>
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs text-slate-500">Last LANDFALL</span>
-                                <span className="text-xs text-slate-300 font-mono">2m ago</span>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-slate-500 shrink-0">Newest file</span>
+                                <span className="text-xs text-slate-300 font-mono truncate">{lastLandfall}</span>
                             </div>
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs text-slate-500">Auth Signature</span>
-                                <FileCheck className="h-3 w-3 text-emerald-500" />
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-slate-500 shrink-0">Scans</span>
+                                <span className="text-xs text-slate-300 font-mono truncate" title={status?.monitoring_path}>{status?.monitoring_path ?? "-"}</span>
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-slate-800 bg-slate-950/40 backdrop-blur-xl">
                         <CardHeader>
-                            <CardTitle className="text-xs font-bold text-slate-400 uppercase tracking-widest">Active Links</CardTitle>
+                            <CardTitle className="text-xs font-bold text-slate-400 uppercase tracking-widest">Deposit Targets</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-2">
-                            {['Resonite', 'Unity3D', 'VRChat', 'Gazebo'].map(link => (
-                                <div key={link} className="flex items-center justify-between p-2 rounded-lg bg-slate-900/50 border border-slate-800/50">
-                                    <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">{link}</span>
-                                    <div className="h-1.5 w-1.5 rounded-full bg-cyan-500/50 shadow-[0_0_8px_rgba(6,182,212,0.5)]" />
+                            {Object.entries(status?.pipelines ?? {}).map(([name, path]) => (
+                                <div key={name} className="p-2 rounded-lg bg-slate-900/50 border border-slate-800/50" title={path}>
+                                    <div className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">{name}</div>
+                                    <div className="text-[10px] text-slate-500 font-mono truncate">{path}</div>
                                 </div>
                             ))}
                         </CardContent>

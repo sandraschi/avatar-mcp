@@ -56,16 +56,28 @@ export function Control() {
   const [activeAvatar, setActiveAvatar] = useState<string>("Loading...");
 
   useEffect(() => {
-    fetch("/api/v1/status")
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
+    // The avatar these controls drive is the one open on the Avatar page (it reports
+    // itself to /api/v1/visualizer); fall back to models loaded in the MCP server.
+    const refresh = async () => {
+      try {
+        const viz = await fetch("/api/v1/visualizer").then(r => r.ok ? r.json() : null);
+        if (viz?.source === "avatar page" && viz.vrm?.model_name) {
+          setActiveAvatar(viz.vrm.model_name);
+          return;
+        }
+        const d = await fetch("/api/v1/status").then(r => r.ok ? r.json() : null);
         if (d) setActiveAvatar(d.active_avatars > 0 ? `Avatar #${d.active_avatars}` : "No Avatar Loaded");
-      })
-      .catch(() => setActiveAvatar("Offline"));
+      } catch {
+        setActiveAvatar("Offline");
+      }
+    };
+    refresh();
+    const iv = setInterval(refresh, 3000);
 
     const init: MorphValues = {};
     MORPH_TARGETS.forEach(m => { init[m.key] = 0; });
     setMorphValues(init);
+    return () => clearInterval(iv);
   }, []);
 
   const getBoneVal = (bone: string, axis: "x" | "y" | "z") =>
