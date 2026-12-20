@@ -106,6 +106,7 @@ dependencies = [
     { name = "httpx" },
     { name = "numpy" },
     { name = "packaging" },
+    { name = "pillow" },
     { name = "prometheus-client" },
     { name = "psutil" },
     { name = "pygltflib" },
@@ -132,6 +133,9 @@ dev = [
 [package.dev-dependencies]
 dev = [
     { name = "pyinstaller" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
     { name = "pywin32" },
     { name = "ruff" },
 ]
@@ -146,6 +150,7 @@ requires-dist = [
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.0.0" },
     { name = "numpy", specifier = ">=1.21.0" },
     { name = "packaging", specifier = ">=21.0" },
+    { name = "pillow", specifier = ">=10.0.0" },
     { name = "prefab-ui", marker = "extra == 'dev'", specifier = ">=0.14.0" },
     { name = "prometheus-client", specifier = ">=0.17.1" },
     { name = "psutil", specifier = ">=5.9.0" },
@@ -167,6 +172,9 @@ provides-extras = ["dev"]
 [package.metadata.requires-dev]
 dev = [
     { name = "pyinstaller", specifier = ">=6.22.2" },
+    { name = "pytest", specifier = ">=7.0.0" },
+    { name = "pytest-asyncio", specifier = ">=0.21.0" },
+    { name = "pytest-cov", specifier = ">=3.0.0" },
     { name = "pywin32", specifier = ">=311" },
     { name = "ruff", specifier = ">=0.16.0,<0.17" },
 ]

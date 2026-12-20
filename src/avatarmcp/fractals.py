@@ -328,7 +328,7 @@ def save_png(image: np.ndarray, path: str | Path) -> Path:
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(image, "RGB").save(path, optimize=True)
+    Image.fromarray(image).save(path, optimize=True)
     return path
 
 
@@ -337,7 +337,7 @@ def save_gif(frames: list[np.ndarray], path: str | Path, fps: int = 20) -> Path:
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    images = [Image.fromarray(f, "RGB") for f in frames]
+    images = [Image.fromarray(f) for f in frames]
     images[0].save(path, save_all=True, append_images=images[1:], duration=int(1000 / fps), loop=0, optimize=True)
     return path
 
