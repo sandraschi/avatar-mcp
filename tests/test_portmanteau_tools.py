@@ -229,11 +229,12 @@ async def test_chat_manager_lifecycle(mock_server):
 
 
 @pytest.mark.asyncio
-async def test_artifact_manager_scan(mock_server):
+async def test_artifact_manager_scan(mock_server, tmp_path):
     """Test artifact_manager scan operation."""
     from avatarmcp.tools.portmanteau.artifact_manager_tool import ArtifactManagerTool
 
     tool = ArtifactManagerTool(mock_server)
+    tool.downloads_path = tmp_path  # don't depend on the machine having ~/Downloads
     result = tool._handle_scan({})
 
     assert result["status"] == "success"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { API_BASE } from "../lib/api";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,7 +7,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Download, Upload, Shield, Globe, Cpu } from "lucide-react";
 
+const CONFIG_KEYS = ["llm_provider", "llm_model"];
+
+function exportConfig() {
+    const config = Object.fromEntries(CONFIG_KEYS.map((k) => [k, localStorage.getItem(k) ?? ""]));
+    const url = URL.createObjectURL(new Blob([JSON.stringify(config, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "avatar-mcp-settings.json";
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+async function importConfig(file: File | undefined) {
+    if (!file) return;
+    try {
+        const config = JSON.parse(await file.text());
+        for (const k of CONFIG_KEYS) {
+            if (typeof config[k] === "string") localStorage.setItem(k, config[k]);
+        }
+        window.location.reload();
+    } catch {
+        window.alert("That file is not a settings export (expected JSON).");
+    }
+}
+
 export function Settings() {
+    const importRef = useRef<HTMLInputElement>(null);
 
     return (
         <div className="space-y-6">
@@ -17,11 +43,18 @@ export function Settings() {
                     <p className="text-slate-400">Environment configuration and model orchestration</p>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="outline" className="border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300">
+                    <input
+                        ref={importRef}
+                        type="file"
+                        accept=".json,application/json"
+                        className="hidden"
+                        onChange={(e) => importConfig(e.target.files?.[0])}
+                    />
+                    <Button variant="outline" className="border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300" onClick={() => importRef.current?.click()}>
                         <Upload className="mr-2 h-4 w-4" />
                         Import Config
                     </Button>
-                    <Button variant="outline" className="border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300">
+                    <Button variant="outline" className="border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300" onClick={exportConfig}>
                         <Download className="mr-2 h-4 w-4" />
                         Export Config
                     </Button>
@@ -40,15 +73,15 @@ export function Settings() {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label className="text-slate-400 text-[10px] uppercase font-bold">Backend API Port</Label>
-                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10792" readOnly />
+                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10793" readOnly />
                         </div>
                         <div className="space-y-2">
                             <Label className="text-slate-400 text-[10px] uppercase font-bold">Frontend Web Port</Label>
-                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10702" readOnly />
+                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10792" readOnly />
                         </div>
-                        <div className="pt-2">
-                            <Button className="w-full bg-blue-600 hover:bg-blue-700">Rebind Ports</Button>
-                        </div>
+                        <p className="pt-2 text-xs text-slate-500">
+                            Ports are fixed in <code>fleet-start.config.ps1</code> at the repo root; change them there and restart.
+                        </p>
                     </CardContent>
                 </Card>
 
@@ -62,26 +95,6 @@ export function Settings() {
                     </CardHeader>
                     <CardContent>
                         <LLMSettings />
-                    </CardContent>
-                </Card>
-
-                <Card className="border-slate-800 bg-slate-950/50 md:col-span-2">
-                    <CardHeader>
-                        <CardTitle className="text-white">Security & Audit</CardTitle>
-                        <CardDescription className="text-slate-400">Session logs and identity management</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-4">
-                            <div className="flex items-center justify-between">
-                                <div className="space-y-0.5">
-                                    <div className="text-sm text-slate-200">Industrial Log Persistence</div>
-                                    <div className="text-xs text-slate-500">Enable rotation of JSON-RPC audit logs</div>
-                                </div>
-                                <div className="h-6 w-10 rounded-full bg-emerald-600 relative">
-                                    <div className="h-4 w-4 rounded-full bg-white absolute right-1 top-1" />
-                                </div>
-                            </div>
-                        </div>
                     </CardContent>
                 </Card>
             </div>
@@ -116,7 +129,13 @@ function LLMSettings() {
             <select
                 className="h-9 w-full rounded-md border border-slate-800 bg-slate-900 px-3 text-sm text-slate-100"
                 value={selectedProvider}
-                onChange={(e) => { setSelectedProvider(e.target.value); save(e.target.value, ""); }}
+                onChange={(e) => {
+                    // Save the model the list now shows, not an empty one.
+                    const first = (providers[e.target.value] || [])[0]?.name || "";
+                    setSelectedProvider(e.target.value);
+                    setSelectedModel(first);
+                    save(e.target.value, first);
+                }}
             >
                 <option value="ollama">Ollama</option>
                 <option value="lm_studio">LM Studio</option>

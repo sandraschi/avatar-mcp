@@ -4,6 +4,8 @@ import { APPS_CATALOG } from '@/common/apps-catalog';
 import { LayoutGrid, ExternalLink, HelpCircle, Moon, Sun } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { pageTitle } from './nav-items';
 
 // EXPERIMENTAL light mode (invert hack). Not fleet standard — see index.css.
 // Toggling `.dark` off the root flips the invert filter; persisted so the
@@ -33,11 +35,12 @@ function useExperimentalTheme() {
 
 export function Topbar() {
     const { light, toggle } = useExperimentalTheme();
+    const { pathname } = useLocation();
     return (
         <header className="flex h-14 items-center justify-between border-b border-slate-800 bg-slate-950/50 px-6 backdrop-blur-xl">
             <div className="flex items-center gap-4">
                 <h1 className="text-sm font-medium text-slate-400">
-                    Navigation / <span className="text-slate-100">Control Center</span>
+                    Navigation / <span className="text-slate-100">{pageTitle(pathname)}</span>
                 </h1>
             </div>
 

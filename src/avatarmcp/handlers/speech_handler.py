@@ -15,10 +15,25 @@ from enum import StrEnum
 from typing import Any
 
 import numpy as np
-import sounddevice as sd
 from pydantic import BaseModel, Field
 
 from .base_handler import BaseHandler
+
+_sounddevice: Any = None
+
+
+def _sd() -> Any:
+    """Import sounddevice on first use.
+
+    sounddevice loads the PortAudio system library at import time; importing it lazily keeps
+    ``import avatarmcp`` working on machines without PortAudio (CI, servers) until audio is used.
+    """
+    global _sounddevice
+    if _sounddevice is None:
+        import sounddevice
+
+        _sounddevice = sounddevice
+    return _sounddevice
 
 logger = logging.getLogger(__name__)
 
@@ -130,8 +145,8 @@ class SpeechHandler(BaseHandler):
         """Initialize audio input/output devices."""
         try:
             # Get default input/output devices
-            default_input = sd.query_devices(kind="input")
-            default_output = sd.query_devices(kind="output")
+            default_input = _sd().query_devices(kind="input")
+            default_output = _sd().query_devices(kind="output")
 
             self._audio_device_info = {
                 "input_device": default_input["name"],
@@ -224,7 +239,7 @@ class SpeechHandler(BaseHandler):
             self._stop_listening.clear()
 
             # Start audio capture in a separate thread
-            self._audio_stream = sd.InputStream(
+            self._audio_stream = _sd().InputStream(
                 samplerate=self._sample_rate,
                 channels=self._channels,
                 callback=self._audio_callback,
@@ -476,8 +491,8 @@ class SpeechHandler(BaseHandler):
             # Play audio in a separate thread
             def play():
                 try:
-                    sd.play(audio_array, samplerate=self._sample_rate)
-                    sd.wait()
+                    _sd().play(audio_array, samplerate=self._sample_rate)
+                    _sd().wait()
                 except Exception as e:
                     logger.error(f"Error playing audio: {e!s}")
 

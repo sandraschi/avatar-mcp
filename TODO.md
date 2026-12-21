@@ -2,7 +2,7 @@
 
 ## In progress
 - [x] three.js VRM viewer in webapp (Viewer page, @pixiv/three-vrm)
-- [x] VRM serving endpoint (GET /api/vrm/view)
+- [x] VRM serving endpoint (GET /api/v1/avatars/files, /api/v1/avatars/files/{id})
 - [x] VRM depot at ~/.avatarmcp/models/ (shared with resonite-mcp, vrchat-mcp)
 
 ## Next

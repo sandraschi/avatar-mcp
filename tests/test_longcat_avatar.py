@@ -1,7 +1,8 @@
 """Tests for LongCat-Video-Avatar 1.5 digital human integration in avatar-mcp."""
 
-import pytest
 from unittest.mock import AsyncMock, patch
+
+import pytest
 
 from avatarmcp.digital_human.longcat_avatar_service import LongCatAvatarService
 from avatarmcp.digital_human.minimax_h3_avatar_service import MiniMaxH3AvatarService

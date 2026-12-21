@@ -64,6 +64,7 @@ If you don't have `just` installed:
 - **Modular Design**: Clean architecture with separate components for VRM loading, animation, and MCP server
 - **System Monitoring**: Comprehensive system health and diagnostics
 - **Debug Tools**: Built-in debugging and testing utilities
+- **Fractal Generator**: Mandelbrot, Julia, Burning Ship, Newton and more with smooth coloring, relief lighting and zoom GIFs ([guide](docs/FRACTALS.md))
 
 ##  Portmanteau Tools Architecture
 
@@ -116,6 +117,7 @@ For detailed architecture documentation, see [Portmanteau Tools Plan](docs/archi
 
 ### Feature Guides
 
+- **[Fractal Generator](docs/FRACTALS.md)**: Render fractal art from the CLI or Python
 - **[Sampling Workflows Guide](SAMPLING_WORKFLOWS_GUIDE.md)**: Complete guide to agentic sampling workflows
   - Workflow examples and  practices
   - Creative applications and use cases

@@ -55,12 +55,12 @@ function StatBar({ value, max, color }: { value: number; max: number; color: str
 
 export function Visualizer() {
   const [data, setData] = useState<VisualizerData>(EMPTY_DATA);
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:10793/api/v1/visualizer");
+        const res = await fetch("/api/v1/visualizer");
         if (res.ok) {
           const d = await res.json();
           setData(d);
@@ -203,7 +203,7 @@ export function Visualizer() {
         <CardContent>
           {data.bones.length === 0 ? (
             <div className="h-24 flex items-center justify-center text-slate-600 text-sm font-mono">
-              No VRM model loaded · Connect Unity or VRChat to stream bone data
+              No live data · Open the Avatar page (in any tab) to stream its bones and expressions here
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">

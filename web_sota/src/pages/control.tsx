@@ -56,16 +56,28 @@ export function Control() {
   const [activeAvatar, setActiveAvatar] = useState<string>("Loading...");
 
   useEffect(() => {
-    fetch("http://127.0.0.1:10793/api/v1/status")
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
+    // The avatar these controls drive is the one open on the Avatar page (it reports
+    // itself to /api/v1/visualizer); fall back to models loaded in the MCP server.
+    const refresh = async () => {
+      try {
+        const viz = await fetch("/api/v1/visualizer").then(r => r.ok ? r.json() : null);
+        if (viz?.source === "avatar page" && viz.vrm?.model_name) {
+          setActiveAvatar(viz.vrm.model_name);
+          return;
+        }
+        const d = await fetch("/api/v1/status").then(r => r.ok ? r.json() : null);
         if (d) setActiveAvatar(d.active_avatars > 0 ? `Avatar #${d.active_avatars}` : "No Avatar Loaded");
-      })
-      .catch(() => setActiveAvatar("Offline"));
+      } catch {
+        setActiveAvatar("Offline");
+      }
+    };
+    refresh();
+    const iv = setInterval(refresh, 3000);
 
     const init: MorphValues = {};
     MORPH_TARGETS.forEach(m => { init[m.key] = 0; });
     setMorphValues(init);
+    return () => clearInterval(iv);
   }, []);
 
   const getBoneVal = (bone: string, axis: "x" | "y" | "z") =>
@@ -85,7 +97,7 @@ export function Control() {
   const applyPreset = (preset: string) => {
     setActivePreset(preset);
     setSendStatus("sending");
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -98,14 +110,14 @@ export function Control() {
       .finally(() => setTimeout(() => setSendStatus("idle"), 2000));
   };
 
-  const sendBoneData = () => {
+  const sendBones = (bones: BoneRotations) => {
     setSendStatus("sending");
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: "unity_integration",
-        arguments: { operation: "control_animation", action: "play", bones: boneRotations }
+        arguments: { operation: "control_animation", action: "play", bones }
       }),
     })
       .then(r => setSendStatus(r.ok ? "ok" : "error"))
@@ -113,8 +125,10 @@ export function Control() {
       .finally(() => setTimeout(() => setSendStatus("idle"), 2000));
   };
 
+  const sendBoneData = () => sendBones(boneRotations);
+
   const sendMorphData = () => {
-    fetch("http://127.0.0.1:10793/api/v1/call", {
+    fetch("/api/v1/call", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -175,7 +189,7 @@ export function Control() {
               </button>
             ))}
             <button
-              onClick={() => { setActivePreset(null); setBoneRotations({}); }}
+              onClick={() => { setActivePreset(null); setBoneRotations({}); sendBones({}); }}
               className="px-3 py-1.5 rounded-md text-sm font-mono border border-slate-700 text-slate-500 hover:text-red-400 hover:border-red-500/30 transition-all flex items-center gap-1"
             >
               <RotateCcw className="h-3 w-3" /> Reset

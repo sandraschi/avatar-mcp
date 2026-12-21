@@ -47,10 +47,11 @@ async def test_vrm_scan(test_assets_dir):
 
 
 @pytest.mark.asyncio
-async def test_vrm_import():
+async def test_vrm_import(tmp_path):
     from avatarmcp.models.vrm_manager import VRMManager
 
-    manager = VRMManager()
+    # Use a temp models dir: the default (~/.avatarmcp/models) is the user's real library.
+    manager = VRMManager(models_dir=str(tmp_path / "models"))
 
     import tempfile
 

@@ -1,30 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/common/utils';
-import {
-    LayoutDashboard,
-    Bot,
-    Gamepad2,
-    Settings,
-    ChevronLeft,
-    ChevronRight,
-    Activity,
-    Wrench,
-    Video,
-    Database,
-    Layers,
-    Globe,
-    Smile,
-    Music,
-    Clapperboard,
-    Boxes,
-    Brain,
-    Infinity as InfinityIcon,
-    HelpCircle,
-    Grid,
-    ListTodo,
-    GitBranch,
-    ScrollText
-} from 'lucide-react';
+import { Activity, ChevronLeft, ChevronRight } from 'lucide-react';
+import { NAV_ITEMS } from './nav-items';
 
 interface SidebarProps {
     collapsed: boolean;
@@ -34,29 +11,7 @@ interface SidebarProps {
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     const location = useLocation();
 
-    const navItems = [
-        { href: '/', label: 'Overview', icon: LayoutDashboard },
-        { href: '/control', label: 'Control Center', icon: Gamepad2 },
-        { href: '/animation', label: 'Animation', icon: Clapperboard },
-        { href: '/emotion', label: 'Emotion', icon: Smile },
-        { href: '/audio', label: 'Audio', icon: Music },
-        { href: '/registry', label: 'Avatar Registry', icon: Database },
-        { href: '/unity', label: 'Unity Bridge', icon: Layers },
-        { href: '/vrchat', label: 'VRChat OSC', icon: Globe },
-        { href: '/visualizer', label: 'Visualizer', icon: Video },
-        { href: '/tools', label: 'Tools Hub', icon: Wrench },
-        { href: '/pipeline', label: 'Creative Pipeline', icon: GitBranch },
-        { href: '/workflow', label: 'Workflow', icon: ListTodo },
-        { href: '/status', label: 'Status', icon: Activity },
-        { href: '/apps', label: 'App Hub', icon: Grid },
-        { href: '/chat', label: 'AI Command', icon: Bot },
-        { href: '/help', label: 'Help', icon: HelpCircle },
-        { href: '/intelligence', label: 'Intelligence Hub', icon: Brain },
-        { href: '/artifacts', label: 'Artifact Pipeline', icon: Boxes },
-        { href: '/loops', label: 'Agent Loops', icon: InfinityIcon },
-        { href: '/settings', label: 'Settings', icon: Settings },
-    { href: '/logging', label: 'Logging', icon: ScrollText },
-    ];
+    const navItems = NAV_ITEMS;
 
     return (
         <aside
