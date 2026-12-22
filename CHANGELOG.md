@@ -13,6 +13,10 @@
 
 ## [Unreleased] — 2026-06-14
 
+### Fixed
+- **Metrics server no longer listens on the network**: port 10790 was open on all interfaces, which makes
+  Windows Firewall prompt. It now uses `127.0.0.1`; set `PROMETHEUS_HOST=0.0.0.0` to open it (the Docker image does).
+
 ### Added
 - Tauri 2.0 native wrapper with `bundle.resources` + `std::process::Command`
 - PyInstaller frozen backend embedded in NSIS installer

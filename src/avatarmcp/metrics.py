@@ -2,6 +2,7 @@
 # This module provides metrics collection for monitoring the Avatar MCP server.
 
 import logging
+import os
 import time
 
 from prometheus_client import Counter, Gauge, Histogram, Info, start_http_server
@@ -138,7 +139,8 @@ class MetricsCollector:
             return
 
         try:
-            start_http_server(self.port)
+            # prometheus_client binds 0.0.0.0 by default, which makes Windows Firewall prompt.
+            start_http_server(self.port, addr=os.getenv("PROMETHEUS_HOST", "127.0.0.1"))
             self._server_started = True
             logging.info("Metrics server started on port %d", self.port)
         except OSError as e:

@@ -42,6 +42,7 @@ You can configure the MCP server using these environment variables in `docker-co
 - `MCP_HOST`: Host to bind the server to (default: 0.0.0.0)
 - `MCP_PORT`: Port to listen on (default: 8000)
 - `METRICS_PORT`: Port for metrics server (default: 8001)
+- `PROMETHEUS_HOST`: Bind address of the metrics server (default: 127.0.0.1; the Docker image sets 0.0.0.0)
 - `LOKI_ENABLED`: Enable Loki logging (default: false)
 - `LOKI_URL`: URL for Loki logging server
 
