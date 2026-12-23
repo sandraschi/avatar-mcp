@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, RefreshCw, Edit2, Download } from "lucide-react";
+import { Plus, RefreshCw, Download } from "lucide-react";
 
 interface Avatar {
     id: string;
@@ -87,19 +87,6 @@ export function Registry() {
                                 {avatar.path && (
                                     <div className="text-xs text-slate-500 truncate" title={avatar.path}>Path: {avatar.path}</div>
                                 )}
-                                <div className="flex gap-2 pt-2">
-                                    <Button size="sm" variant="ghost" className="flex-1 justify-center h-8 text-slate-400 hover:text-white hover:bg-slate-800">
-                                        <Edit2 className="h-3.5 w-3.5 mr-2" />
-                                        Edit
-                                    </Button>
-                                    <Button size="sm" variant="ghost" className="flex-1 justify-center h-8 text-slate-400 hover:text-white hover:bg-slate-800">
-                                        <Download className="h-3.5 w-3.5 mr-2" />
-                                        Export
-                                    </Button>
-                                </div>
-                                <Button disabled={avatar.is_active} className={`w-full ${avatar.is_active ? 'bg-blue-600/50 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'} mt-2`}>
-                                    {avatar.is_active ? 'Currently Active' : 'Set as Active'}
-                                </Button>
                             </CardContent>
                         </Card>
                     ))}
@@ -113,7 +100,7 @@ export function Registry() {
                             <Download className="h-4 w-4 text-emerald-500" />
                             Bulk Operations
                         </CardTitle>
-                        <CardDescription className="text-slate-500 text-xs">Use MCP tools (avatar_manager, artifact_manager) for load/import. This UI shows live state from the server.</CardDescription>
+                        <CardDescription className="text-slate-500 text-xs">This page is read-only. To load, activate, edit or export an avatar, use the MCP tools (avatar_manager, artifact_manager) from the Tools Hub.</CardDescription>
                     </CardHeader>
                     <CardContent className="flex gap-4">
                         <Button variant="outline" size="sm" className="border-slate-800 bg-slate-900/50 hover:bg-slate-800 text-slate-300" onClick={fetchAvatars}>

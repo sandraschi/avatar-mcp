@@ -1,123 +1,105 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { API_BASE } from "../lib/api";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Radio, Activity, Zap, Shield, MessageSquare } from "lucide-react";
+import { Radio } from "lucide-react";
+
+interface OscStatus {
+    vrchat_bridge?: string;
+    osc_pipeline?: string;
+}
 
 export function VRChat() {
+    const [status, setStatus] = useState<OscStatus | null>(null);
+    const [offline, setOffline] = useState(false);
+
+    useEffect(() => {
+        const refresh = () =>
+            fetch(API_BASE + "/api/v1/status")
+                .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+                .then((d: OscStatus) => { setStatus(d); setOffline(false); })
+                .catch(() => { setStatus(null); setOffline(true); });
+        refresh();
+        const iv = setInterval(refresh, 5000);
+        return () => clearInterval(iv);
+    }, []);
+
+    const sending = status?.osc_pipeline === "streaming";
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-2xl font-bold tracking-tight text-white">VRChat OSC Explorer</h2>
-                    <p className="text-slate-400">Social VR telemetry and expression control</p>
+                    <h2 className="text-2xl font-bold tracking-tight text-white">VRChat OSC</h2>
+                    <p className="text-slate-400">What the backend reports about its OSC output</p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="border-emerald-500/20 bg-emerald-500/10 text-emerald-500 font-mono">
-                        OSC:9000 {"->"} 9001
-                    </Badge>
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <Card className="border-slate-800 bg-slate-950/50">
-                    <CardHeader className="pb-2">
-                        <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
-                            Heartbeat
-                        </CardDescription>
-                        <CardTitle className="text-2xl font-bold text-white flex items-baseline gap-2">
-                            Active
-                            <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-xs text-slate-400">Last seen: Just now</div>
-                    </CardContent>
-                </Card>
-
-                <Card className="border-slate-800 bg-slate-950/50">
-                    <CardHeader className="pb-2">
-                        <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
-                            Latency
-                        </CardDescription>
-                        <CardTitle className="text-2xl font-bold text-blue-400">12ms</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-xs text-slate-400">Network stability: 99.9%</div>
-                    </CardContent>
-                </Card>
-
-                <Card className="border-slate-800 bg-slate-950/50">
-                    <CardHeader className="pb-2">
-                        <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
-                            Parameters
-                        </CardDescription>
-                        <CardTitle className="text-2xl font-bold text-white">128</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-xs text-slate-400">Sync overhead: 0.2 MB/s</div>
-                    </CardContent>
-                </Card>
-
-                <Card className="border-slate-800 bg-slate-950/50">
-                    <CardHeader className="pb-2">
-                        <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
-                            Expressions
-                        </CardDescription>
-                        <CardTitle className="text-2xl font-bold text-purple-400">8/32</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-xs text-slate-400">Standard VRM Blendshapes</div>
-                    </CardContent>
-                </Card>
+                <Badge
+                    variant="outline"
+                    className={sending
+                        ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-500 font-mono"
+                        : "border-slate-700 bg-slate-900 text-slate-400 font-mono"}
+                >
+                    {offline ? "BACKEND OFFLINE" : sending ? "OSC OUTPUT ON" : "OSC OUTPUT OFF"}
+                </Badge>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card className="border-slate-800 bg-slate-950/50">
-                    <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                            <Radio className="h-5 w-5 text-emerald-500" />
-                            Live OSC Monitor
+                    <CardHeader className="pb-2">
+                        <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
+                            OSC bridge
+                        </CardDescription>
+                        <CardTitle className="text-2xl font-bold text-white uppercase">
+                            {status?.vrchat_bridge ?? "-"}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="bg-black/40 rounded border border-slate-800 p-4 font-mono text-[11px] h-[300px] overflow-y-auto space-y-1">
-                            <div className="text-slate-500">[2026-02-15 00:03:03] <span className="text-emerald-400">RECV</span> /avatar/parameters/VelocityX (float) 0.12</div>
-                            <div className="text-slate-500">[2026-02-15 00:03:03] <span className="text-emerald-400">RECV</span> /avatar/parameters/VelocityZ (float) -0.45</div>
-                            <div className="text-slate-500">[2026-02-15 00:03:04] <span className="text-blue-400">SEND</span> /avatar/expression/MouthSmile (float) 1.00</div>
-                            <div className="text-slate-500">[2026-02-15 00:03:04] <span className="text-emerald-400">RECV</span> /avatar/parameters/Grounded (bool) true</div>
-                            <div className="text-slate-500">[2026-02-15 00:03:05] <span className="text-emerald-400">RECV</span> /avatar/parameters/InStation (bool) false</div>
+                        <div className="text-xs text-slate-400">
+                            "active" means the OSC sender started. It does not prove VRChat is running or listening.
                         </div>
                     </CardContent>
                 </Card>
 
                 <Card className="border-slate-800 bg-slate-950/50">
-                    <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                            <Zap className="h-5 w-5 text-yellow-500" />
-                            Expression Macros
+                    <CardHeader className="pb-2">
+                        <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
+                            OSC pipeline
+                        </CardDescription>
+                        <CardTitle className="text-2xl font-bold text-white uppercase">
+                            {status?.osc_pipeline ?? "-"}
                         </CardTitle>
                     </CardHeader>
-                    <CardContent className="grid grid-cols-2 gap-3">
-                        <Button variant="outline" className="h-12 border-slate-800 bg-slate-900/50 hover:bg-slate-800 justify-start">
-                            <MessageSquare className="mr-3 h-4 w-4 text-blue-400" />
-                            Wave Greeting
-                        </Button>
-                        <Button variant="outline" className="h-12 border-slate-800 bg-slate-900/50 hover:bg-slate-800 justify-start">
-                            <Shield className="mr-3 h-4 w-4 text-emerald-400" />
-                            Shield Toggle
-                        </Button>
-                        <Button variant="outline" className="h-12 border-slate-800 bg-slate-900/50 hover:bg-slate-800 justify-start">
-                            <Zap className="mr-3 h-4 w-4 text-yellow-400" />
-                            Force Reset
-                        </Button>
-                        <Button variant="outline" className="h-12 border-slate-800 bg-slate-900/50 hover:bg-slate-800 justify-start">
-                            <Activity className="mr-3 h-4 w-4 text-purple-400" />
-                            Calibrate Tracking
-                        </Button>
+                    <CardContent>
+                        <div className="text-xs text-slate-400">
+                            Messages are sent one way. Nothing is read back from VRChat.
+                        </div>
                     </CardContent>
                 </Card>
             </div>
+
+            <Card className="border-slate-800 bg-slate-950/50">
+                <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                        <Radio className="h-5 w-5 text-slate-500" />
+                        Not available yet
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm text-slate-400">
+                    <p>
+                        There is no live OSC monitor, latency reading, parameter count or expression macro here:
+                        the backend has no endpoint for them.
+                    </p>
+                    <p>
+                        To send expressions and animations, use{" "}
+                        <Link to="/emotion" className="text-blue-400 hover:underline">Emotion</Link>,{" "}
+                        <Link to="/animation" className="text-blue-400 hover:underline">Animation</Link> or{" "}
+                        <Link to="/control" className="text-blue-400 hover:underline">Control Center</Link>.
+                        Forwarding results show up in{" "}
+                        <Link to="/logging" className="text-blue-400 hover:underline">Logging</Link>.
+                    </p>
+                </CardContent>
+            </Card>
         </div>
     );
 }
