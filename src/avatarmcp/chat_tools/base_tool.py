@@ -263,8 +263,8 @@ class ChatTool(ABC):
 
         except ToolError as e:
             logger.error(f"Tool error in {self.name}: {e}")
-            return ToolResult.error(str(e), code=e.code, **e.details)
+            return ToolResult.create_error(str(e), code=e.code, **e.details)
 
         except Exception as e:
             logger.exception(f"Unexpected error in tool {self.name}")
-            return ToolResult.error(f"An unexpected error occurred: {e!s}", code="internal_error")
+            return ToolResult.create_error(f"An unexpected error occurred: {e!s}", code="internal_error")

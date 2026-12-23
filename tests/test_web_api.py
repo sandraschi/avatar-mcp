@@ -306,3 +306,33 @@ def test_chat_without_any_llm_is_503(client, monkeypatch):
     monkeypatch.setattr(web_routes, "llm_settings", {})
     res = client.post("/api/ai/chat", json={"message": "hi"})
     assert res.status_code == 503 and "No LLM available" in res.json()["message"]
+
+
+# --- no invented status ------------------------------------------------------------------------
+
+
+def test_trifecta_counts_real_tools_and_admits_what_is_not_connected(client, monkeypatch):
+    tools = [SimpleNamespace(name=f"tool_{i}", description="", parameters={}) for i in range(5)]
+    srv = SimpleNamespace(mcp=SimpleNamespace(list_tools=lambda: tools))
+    monkeypatch.setattr(http_server, "mcp_srv", srv)
+    body = client.get("/api/v1/intelligence/trifecta").json()
+    assert body["avatarmcp_connectors"]["active_portmanteaus"] == 5
+    assert body["openfang"] == {"status": "not_connected", "telemetry": None, "latency_ms": None}
+    assert body["blackfang_agents"]["status"] == "not_connected"
+    assert body["blackfang_agents"]["connected_agents"] == 0
+
+
+def test_loops_are_listed_as_planned_not_running(client):
+    body = client.get("/api/v1/intelligence/loops").json()
+    assert body["runnable"] is False
+    assert body["loops"] and {loop["status"] for loop in body["loops"]} == {"planned"}
+
+
+@pytest.mark.asyncio
+async def test_unbuilt_chat_tools_say_not_implemented():
+    from avatarmcp.chat_tools.knowledge_base_tool import KnowledgeBaseTool
+    from avatarmcp.chat_tools.web_search_tool import WebSearchTool
+
+    for result in (await WebSearchTool().execute(query="x"), await KnowledgeBaseTool().execute(query="x")):
+        assert "not_implemented" in str(result.to_dict())
+        assert "example.com" not in str(result.to_dict())

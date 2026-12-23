@@ -361,19 +361,9 @@ class SpeechHandler(BaseHandler):
                 self._save_audio(audio_data, audio_path)
                 result.audio_path = audio_path
 
-            # In a real implementation, you would send the audio to a speech recognition service
-            # For now, we'll just return a placeholder result
-            result.text = (
-                "This is a placeholder for recognized speech. "
-                "In a real implementation, this would contain the actual recognized text."
-            )
+            # No speech recognition engine is wired in. Say so instead of inventing text.
+            result.error = "not_implemented: no speech recognition engine is configured"
             result.is_final = True
-            result.confidence = 0.9
-            result.alternatives = [
-                {"text": result.text, "confidence": 0.9},
-                {"text": "This is a placeholder for recognized speech.", "confidence": 0.8},
-                {"text": "This is a placeholder.", "confidence": 0.7},
-            ]
             result.audio_data = audio_data
 
             return result
@@ -423,33 +413,15 @@ class SpeechHandler(BaseHandler):
             if not voice:
                 return {"success": False, "error": f"Voice not found: {voice_id}"}
 
-            # Generate speech (in a real implementation, this would call a TTS service)
-            logger.info(f"Speaking text with voice {voice_id}: {text[:100]}...")
-
-            # Simulate speech generation time
-            await asyncio.sleep(0.5)
-
-            # In a real implementation, this would generate actual audio data
-            audio_data = self._generate_silence(1.0)  # 1 second of silence as placeholder
-
-            # Save audio if enabled
-            audio_path = None
-            if self._tts_config.save_audio:
-                timestamp = int(time.time())
-                os.makedirs(self._tts_config.audio_dir, exist_ok=True)
-                audio_path = os.path.join(self._tts_config.audio_dir, f"tts_{timestamp}.wav")
-                self._save_audio(audio_data, audio_path)
-
-            # Play audio if enabled
-            if self._tts_config.play_audio:
-                await self._play_audio(audio_data)
-
+            # No TTS engine is wired into this handler, so no audio is produced.
+            # The web Audio page speaks through the browser on the Avatar page instead.
+            logger.warning("speak() called but no TTS engine is configured; nothing was spoken")
             return {
-                "success": True,
+                "success": False,
+                "status": "not_implemented",
+                "error": "not_implemented: no text-to-speech engine is configured in this handler",
                 "text": text,
                 "voice_id": voice_id,
-                "audio_data": audio_data if self._tts_config.save_audio else None,
-                "audio_path": audio_path,
             }
 
         except Exception as e:
@@ -476,11 +448,6 @@ class SpeechHandler(BaseHandler):
             return next(iter(self._voices.values()))
 
         return None
-
-    def _generate_silence(self, duration: float) -> bytes:
-        """Generate silent audio data (placeholder for TTS output)."""
-        samples = int(duration * self._sample_rate)
-        return np.zeros(samples, dtype=np.float32).tobytes()
 
     async def _play_audio(self, audio_data: bytes) -> None:
         """Play audio data through the default audio output device."""

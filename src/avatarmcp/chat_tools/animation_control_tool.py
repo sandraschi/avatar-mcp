@@ -122,7 +122,7 @@ class AnimationControlTool(ChatTool):
             # In a real implementation, this would interact with the animation system
             if action == "play":
                 if not animation_name:
-                    return ToolResult.error("animation_name is required for play action")
+                    return ToolResult.create_error("animation_name is required for play action")
 
                 return ToolResult.success(
                     content={
@@ -153,7 +153,7 @@ class AnimationControlTool(ChatTool):
 
             elif action == "blend":
                 if not animation_name:
-                    return ToolResult.error("animation_name is required for blend action")
+                    return ToolResult.create_error("animation_name is required for blend action")
 
                 return ToolResult.success(
                     content={
@@ -167,11 +167,11 @@ class AnimationControlTool(ChatTool):
                 )
 
             else:
-                return ToolResult.error(f"Unknown action: {action}")
+                return ToolResult.create_error(f"Unknown action: {action}")
 
         except Exception as e:
             logger.error(f"Error in animation control: {e}", exc_info=True)
-            return ToolResult.error(f"Failed to control animation: {e!s}")
+            return ToolResult.create_error(f"Failed to control animation: {e!s}")
 
 
 # Example usage:

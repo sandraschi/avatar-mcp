@@ -4,7 +4,6 @@ Web search tool for the Avatar MCP chatbot.
 This tool allows the chatbot to perform web searches to get up-to-date information.
 """
 
-import asyncio
 import logging
 
 from .base_tool import (
@@ -59,35 +58,9 @@ class WebSearchTool(ChatTool):
         Returns:
             ToolResult with search results
         """
-        try:
-            # In a real implementation, this would call a search API like Google, Bing, etc.
-            # For now, we'll simulate a search with mock results
-            logger.info(f"Performing web search for: {query}")
-
-            # Simulate API call delay
-            await asyncio.sleep(1.0)
-
-            # Mock search results
-            mock_results = [
-                {
-                    "title": f"Result {i + 1} for '{query}'",
-                    "url": f"https://example.com/result/{i + 1}",
-                    "snippet": (
-                        f"This is a sample search result for '{query}'. "
-                        f"This would be a brief description or preview of the result."
-                    ),
-                }
-                for i in range(max_results)
-            ]
-
-            return ToolResult.success(
-                content={"query": query, "results": mock_results},
-                metadata={"result_count": len(mock_results)},
-            )
-
-        except Exception as e:
-            logger.error(f"Error performing web search: {e}", exc_info=True)
-            return ToolResult.error(f"Failed to perform web search: {e!s}")
+        # No search backend is wired in. Refuse instead of inventing results.
+        logger.warning(f"Web search requested but not implemented: {query}")
+        return ToolResult.create_error("not_implemented: web search has no search backend configured")
 
 
 # Example usage:

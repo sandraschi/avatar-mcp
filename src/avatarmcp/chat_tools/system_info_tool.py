@@ -391,7 +391,7 @@ class SystemInfoTool(ChatTool):
 
         except Exception as e:
             logger.error(f"Error getting system information: {e}", exc_info=True)
-            return ToolResult.error(f"Failed to get system information: {e!s}")
+            return ToolResult.create_error(f"Failed to get system information: {e!s}")
 
 
 # Example usage:

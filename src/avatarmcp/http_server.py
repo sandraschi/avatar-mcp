@@ -335,55 +335,57 @@ async def launch_fleet_app(request: LaunchRequest):
 
 @app.get("/api/v1/intelligence/loops")
 async def get_agent_loops():
-    """Predefined agentic loops for the webapp Loops page (SOTA backend)."""
+    """Loop designs for the webapp Loops page.
+
+    These are tool chains written down as plans. Nothing runs them yet, so every
+    entry is ``planned`` and ``runnable`` is false.
+    """
     return {
+        "runnable": False,
         "loops": [
             {
                 "id": "perception_loop",
                 "name": "Perception-Action Loop",
                 "description": "Analyze situational context and adapt behavior.",
                 "tools": ["behavior_manager.analyze", "behavior_manager.adapt"],
-                "status": "active",
+                "status": "planned",
             },
             {
                 "id": "emotion_sync",
                 "name": "Emotional Resonance",
                 "description": "Sync avatar emotions with user sentiment.",
                 "tools": ["emotion_manager.state_machine", "audio_manager.singing_synthesize"],
-                "status": "ready",
+                "status": "planned",
             },
             {
                 "id": "robotics_bridge",
                 "name": "OpenFang Telemetry",
                 "description": "Bridge robotics sensor data to avatar bones.",
                 "tools": ["unity_integration.control_animation", "performance_manager.monitor"],
-                "status": "connected",
+                "status": "planned",
             },
-        ]
+        ],
     }
 
 
 @app.get("/api/v1/intelligence/trifecta")
 async def get_intelligence_trifecta():
-    """Trifecta intelligence status: OpenFang, AvatarMCP, BlackFang."""
+    """Status of OpenFang, AvatarMCP and BlackFang.
+
+    Only AvatarMCP is measured (its registered tool count). This server has no
+    link to OpenFang or BlackFang, so both report ``not_connected``.
+    """
     if not mcp_srv:
         return {"error": "Server not initialized"}
+    tools = await list_tools()
     return {
-        "openfang": {
-            "status": "simulated",
-            "telemetry": "heartbeat_ok",
-            "latency_ms": 12,
-        },
+        "openfang": {"status": "not_connected", "telemetry": None, "latency_ms": None},
         "avatarmcp_connectors": {
             "status": "online",
-            "active_portmanteaus": 16,
+            "active_portmanteaus": len(tools),
             "api_proxy": "active",
         },
-        "blackfang_agents": {
-            "status": "idle",
-            "connected_agents": 3,
-            "current_loop": "perception_loop",
-        },
+        "blackfang_agents": {"status": "not_connected", "connected_agents": 0, "current_loop": None},
     }
 
 

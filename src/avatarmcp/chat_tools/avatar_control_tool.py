@@ -127,7 +127,7 @@ class AvatarControlTool(ChatTool):
             # In a real implementation, this would interact with the avatar system
             if action == "load":
                 if not avatar_id:
-                    return ToolResult.error("avatar_id is required for load action")
+                    return ToolResult.create_error("avatar_id is required for load action")
                 return ToolResult.success(
                     content={
                         "status": "loaded",
@@ -138,7 +138,7 @@ class AvatarControlTool(ChatTool):
 
             elif action == "unload":
                 if not avatar_id:
-                    return ToolResult.error("avatar_id is required for unload action")
+                    return ToolResult.create_error("avatar_id is required for unload action")
                 return ToolResult.success(
                     content={
                         "status": "unloaded",
@@ -149,7 +149,7 @@ class AvatarControlTool(ChatTool):
 
             elif action == "set_expression":
                 if not expression:
-                    return ToolResult.error("expression is required for set_expression action")
+                    return ToolResult.create_error("expression is required for set_expression action")
                 return ToolResult.success(
                     content={
                         "status": "expression_set",
@@ -162,7 +162,7 @@ class AvatarControlTool(ChatTool):
 
             elif action == "set_visibility":
                 if visible is None:
-                    return ToolResult.error("visible parameter is required for set_visibility action")
+                    return ToolResult.create_error("visible parameter is required for set_visibility action")
                 return ToolResult.success(
                     content={
                         "status": "visibility_updated",
@@ -173,7 +173,7 @@ class AvatarControlTool(ChatTool):
 
             elif action == "set_scale":
                 if scale is None:
-                    return ToolResult.error("scale parameter is required for set_scale action")
+                    return ToolResult.create_error("scale parameter is required for set_scale action")
                 return ToolResult.success(
                     content={
                         "status": "scale_updated",
@@ -200,11 +200,11 @@ class AvatarControlTool(ChatTool):
                 )
 
             else:
-                return ToolResult.error(f"Unknown action: {action}")
+                return ToolResult.create_error(f"Unknown action: {action}")
 
         except Exception as e:
             logger.error(f"Error in avatar control: {e}", exc_info=True)
-            return ToolResult.error(f"Failed to control avatar: {e!s}")
+            return ToolResult.create_error(f"Failed to control avatar: {e!s}")
 
 
 # Example usage:

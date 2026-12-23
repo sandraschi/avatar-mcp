@@ -4,7 +4,6 @@ Knowledge base tool for the Avatar MCP chatbot.
 This tool allows the chatbot to query a knowledge base for information.
 """
 
-import asyncio
 import logging
 
 from .base_tool import (
@@ -69,43 +68,9 @@ class KnowledgeBaseTool(ChatTool):
         Returns:
             ToolResult with knowledge base results
         """
-        try:
-            logger.info(f"Querying knowledge base: {query}")
-            if context:
-                logger.debug(f"Additional context: {context}")
-
-            # Simulate API call delay
-            await asyncio.sleep(0.5)
-
-            # Mock knowledge base results
-            mock_results = [
-                {
-                    "id": f"kb_{i + 1}",
-                    "title": f"Knowledge Base Entry {i + 1} about '{query}'",
-                    "content": (
-                        f"This is a sample knowledge base entry about '{query}'. "
-                        f"It contains detailed information that might be relevant to the query."
-                    ),
-                    "relevance": 0.9 - (i * 0.1),
-                    "source": "internal_knowledge_base",
-                }
-                for i in range(min(max_results, 5))  # Cap at 5 mock results
-            ]
-
-            # Sort by relevance (highest first)
-            mock_results.sort(key=lambda x: x["relevance"], reverse=True)
-
-            return ToolResult.success(
-                content={"query": query, "context": context, "results": mock_results},
-                metadata={
-                    "result_count": len(mock_results),
-                    "sources": list({r["source"] for r in mock_results}),
-                },
-            )
-
-        except Exception as e:
-            logger.error(f"Error querying knowledge base: {e}", exc_info=True)
-            return ToolResult.error(f"Failed to query knowledge base: {e!s}")
+        # No knowledge base is wired in. Refuse instead of inventing entries.
+        logger.warning(f"Knowledge base query requested but not implemented: {query}")
+        return ToolResult.create_error("not_implemented: no knowledge base is configured")
 
 
 # Example usage:
