@@ -1,65 +1,46 @@
 # Installation
 
-## 🚀 Quick Start (recommended)
+## Windows app (recommended)
 
-```powershell
-# Install just if you don't have it
-winget install Casey.Just    # Windows
-# scoop install just          # Windows (alternative)
-# brew install just           # macOS
-# sudo apt install just       # Debian/Ubuntu
-# cargo install just          # Linux (Rust)
+1. Download `avatar-mcp-0.5.0-setup.exe` from
+   [Releases](https://github.com/sandraschi/avatar-mcp/releases/latest).
+2. Run it. The installer is unsigned, so Windows SmartScreen may say "Windows protected your PC": choose
+   **More info**, then **Run anyway**. It installs for your user only and needs no administrator rights.
+3. Start **Avatar MCP** from the Start menu. The first start takes some seconds; the badge at the top right
+   changes from "Connecting..." to "Backend online".
 
-git clone https://github.com/sandraschi/avatar-mcp
-cd avatar-mcp
-just
-```
+Nothing else is needed: Python is included. The app uses port 11330 on this PC only (127.0.0.1).
 
-The interactive recipe dashboard opens in your browser. From there:
+**Your avatars**: put `.vrm` files in `%USERPROFILE%\.avatarmcp\models`, or drop one onto the Avatar page. Without
+any, the page loads a sample avatar from the internet.
 
-```powershell
-just bootstrap   # install all dependencies
-just serve       # start the server
-just web         # start the frontend (if applicable)
-```
+**Chat** needs a model running on your PC in [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai).
 
-> **Why not `pip install`?** MCP servers bundle webapps, configs, project scaffolding, and tooling that a flat Python package can't deliver. PyPI offers no safety advantage — it doesn't audit packages either. `just` gives you the complete, ready-to-run stack.
+## Claude Desktop extension
 
----
+1. Install [uv](https://docs.astral.sh/uv/) (`winget install astral-sh.uv`).
+2. Download `avatar-mcp-0.5.0.mcpb` from the same page and open it with Claude Desktop
+   (Settings > Extensions).
+3. The first start downloads the Python packages, so give it a minute.
 
-## 🐌 Traditional Setup
+## From source
 
-If you prefer not to use `just`:
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-1. Install [Python 3.13+](https://python.org) and [uv](https://docs.astral.sh/uv/)
-2. Clone and enter the repo:
-   ```powershell
-   git clone https://github.com/sandraschi/avatar-mcp
-   cd avatar-mcp
-   ```
-3. Install dependencies:
-   ```powershell
-   uv sync --all-extras
-   ```
-4. Start the server:
-   ```powershell
-   # stdio mode (for MCP clients like Claude Desktop)
-   uv run python -m avatar_mcp.server
-
-   # HTTP mode (for web dashboard)
-   uv run uvicorn avatar_mcp.server:app --port 10793
-   ```
-5. Open `http://localhost:10793` or the frontend URL.
+> **Why not `pip install`?** MCP servers bundle webapps, configs, project scaffolding, and tooling that a flat Python package can't deliver. PyPI offers no safety advantage: it doesn't audit packages either. avatar-mcp is not published there.
 
 ---
 
-## ❓ Troubleshooting
+## Troubleshooting
 
 | Issue | Fix |
 |---|---|
-| `just` not found | Install via `winget install Casey.Just`, `scoop install just`, or `brew install just` |
-| Port conflict | Run `just kill-all` to clear fleet ports (10700–11000) |
-| Dependencies out of sync | `uv sync --all-extras` |
+| Badge shows "Backend offline" | Click **Restart backend** next to it. If that does not help, see the logs below |
+| The window stays white or does not open | Install the [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (part of Windows 11) |
+| Where are the logs? | `%LOCALAPPDATA%\com.sandraschi.avatar-mcp\logs` (app) and `%LOCALAPPDATA%\avatar-mcp\logs` (server) |
+| `just` not found (source install) | `winget install Casey.Just`, `scoop install just`, or `brew install just` |
+| Port conflict (source install) | Run `just kill-all` to clear fleet ports (10700-11000) |
+| Dependencies out of sync (source install) | `uv sync --all-extras` |
 | Something else | [Open a GitHub issue](https://github.com/sandraschi/avatar-mcp/issues) |
 
 ---

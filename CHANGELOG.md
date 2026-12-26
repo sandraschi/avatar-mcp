@@ -1,4 +1,38 @@
 
+## [0.5.0] - 2026-12-26
+
+First release with a Windows installer and a working Claude Desktop bundle.
+
+### Added
+- **Avatar page** that shows the VRM avatar with idle motion, poses, expressions and mouth movement. The Control
+  Center, Animation, Emotion and Audio pages drive the same avatar.
+- **Fractal generator** (command line and Python), see `docs/FRACTALS.md`.
+- **Digital human** tool and page (LongCat and MiniMax services, both separate installs).
+- **Chat with a local model** through Ollama or LM Studio.
+- `GET /api/v1/diagnostics` (listed in an earlier entry, but it did not exist) and `GET /api/v1/request-log`.
+- The top bar shows whether the backend really answers. In the installed app it can restart it.
+
+### Changed
+- The installed app has its own backend port, 11330, and no longer collides with the development stack (10793).
+- `python -m avatarmcp` follows `MCP_TRANSPORT`, `MCP_HOST` and `MCP_PORT`.
+- The `.mcpb` manifest lists the 17 tools the server has. It used to list 32 that did not exist.
+- Build steps moved from the README to `docs/DEVELOPMENT.md`.
+
+### Fixed
+- **MCP over stdio**: log lines went to stdout, where they corrupt the protocol. They go to stderr now.
+- **Pages with invented content**: status numbers, search results, connected agents, buttons without a function and
+  the fixed "System Online" badge now show real state or say what is not built.
+- **Installer**: the backend no longer loses numpy's math library and Pillow, a leftover backend from an old install
+  is not used, and only this app's own backend is stopped at start, not any program on its port.
+- **Metrics port** listens on 127.0.0.1 only.
+- README claims that were not true: `pip install avatarmcp` and `uvx avatarmcp` (the package is not on PyPI).
+
+### Known limitations
+- The chat tools `avatar_control` and `animation_control` answer "success" without moving the avatar.
+- Animation lists come from a built-in set, not from the VRM file.
+- Export is simulated unless blender-mcp is running.
+- VRChat and Unity status means "OSC is on", not that the other program answered.
+
 ## [0.4.1] - 2026-08-17
 
 ### Added

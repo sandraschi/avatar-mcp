@@ -23,19 +23,32 @@ VRM avatar management and animation server with conversational control, sampling
 [![VRChat OSC](https://img.shields.io/badge/VRChat-OSC-9cf)](docs/VRChat_OSC_Integration_Guide.md)
 [![Portmanteau Tools](https://img.shields.io/badge/Tools-Portmanteau-blueviolet)](docs/architecture/PORTMANTEAU_TOOLS_PLAN.md)
 
-## Quick Start
+## Install
 
-```powershell
-git clone https://github.com/sandraschi/avatar-mcp
-cd avatar-mcp
-just
-```
+Download from [Releases](https://github.com/sandraschi/avatar-mcp/releases/latest):
 
-This opens an interactive dashboard showing all available commands. Run `just bootstrap` to install dependencies, then `just serve` or `just dev` to start.
+- **Windows app**: `avatar-mcp-0.5.0-setup.exe`. It contains everything, Python included. The installer
+  is unsigned, so Windows SmartScreen may stop it: choose **More info > Run anyway**.
+- **Claude Desktop extension**: `avatar-mcp-0.5.0.mcpb`. Open it with Claude Desktop. It needs
+  [uv](https://docs.astral.sh/uv/) on the PC.
 
-### Manual Setup
+Put your `.vrm` files in `%USERPROFILE%\.avatarmcp\models`, or drop one onto the Avatar page.
+Details and troubleshooting: [INSTALL.md](INSTALL.md). Running from source: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-If you don't have `just` installed:
+## What works and what does not (0.5.0)
+
+| Area | State |
+|---|---|
+| Avatar page: show a VRM, idle, poses, expressions, mouth movement | Implemented |
+| Control Center, Animation, Emotion and Audio pages drive that avatar | Implemented |
+| Chat with a local model (Ollama, LM Studio) | Implemented; needs one of them running |
+| Fractal generator | Implemented (command line and Python) |
+| Export to other formats | Partial: real only with blender-mcp running, otherwise the result is simulated |
+| VRChat and Unity | Partial: messages are sent over OSC, there is no confirmation that they arrive |
+| Digital human video | Partial: needs a separate LongCat or MiniMax service |
+| Animation clips read from VRM files | Planned: the built-in clip list is used |
+| Chat tools `avatar_control` and `animation_control` | Planned: they answer "success" without moving the avatar |
+| Autonomous loops, web search and knowledge base in chat | Planned: they answer `not_implemented` |
 
 ##  Features
 
@@ -365,91 +378,6 @@ For complete MCP protocol documentation, see [FastMCP Documentation](https://Fas
 
 See [VRChat OSC Integration Guide](docs/VRChat_OSC_Integration_Guide.md) for details on how to configure and use the OSC integration.
 
-##  Installation
-
-### Prerequisites
-- [uv](https://docs.astral.sh/uv/) installed (RECOMMENDED)
-- Python 3.12+
-
-###  Quick Start
-Run immediately via `uvx`:
-```bash
-uvx avatarmcp
-```
-
-###  Claude Desktop Integration
-Add to your `claude_desktop_config.json`:
-```json
-"mcpServers": {
-  "avatarmcp": {
-    "command": "uv",
-    "args": ["--directory", "D:/Dev/repos/avatar-mcp", "run", "avatarmcp"]
-  }
-}
-```
-### Prerequisites
-
-- Python 3.9+
-- pip (Python package manager)
-- [VRChat](https://vrchat.com/) (for VRChat OSC integration - optional)
-
-###  PyPI Package Install (RECOMMENDED)
-
-**Fastest Installation - Production Ready:**
-
-```bash
-pip install avatarmcp
-```
-
-**Claude Desktop Integration:**
-- Open Claude Desktop
-- Settings  MCP Servers
-- Add new MCP server:
-  ```json
-  {
-    "mcpServers": {
-      "avatarmcp": {
-        "command": "avatarmcp"
-      }
-    }
-  }
-  ```
-
-### Web dashboard (web_sota)
-
-Optional React dashboard (Vite, port 10792) with API proxy to the backend (10793). From repo root:
-
-```powershell
-cd web_sota
-npm install
-npm run dev
-```
-
-Requires `framer-motion` and a valid `APPS_CATALOG` export from `src/common/apps-catalog.ts`. See [CHANGELOG](CHANGELOG.md) for recent web UI fixes.
-
-##  Packaging & Distribution
-
-This repository is SOTA 2026 compliant and uses the officially validated `@anthropic-ai/mcpb` workflow for distribution.
-
-### Pack Extension
-To generate a `.mcpb` distribution bundle with complete source code and automated build exclusions:
-```bash
-# SOTA 2026 standard pack command
-mcpb pack . dist/avatar-mcp.mcpb
-```
-
-###  Other MCP Clients (Cursor, Windsurf, etc.)
-
-```bash
-# Install from PyPI (recommended)
-pip install avatarmcp
-
-# OR install from source
-git clone https://github.com/sandraschi/avatarmcp.git
-cd avatarmcp
-uv pip install -e .
-```
-
 ### Dependencies
 
 Core dependencies (automatically installed):
@@ -463,8 +391,6 @@ Optional dependencies (for development and testing):
 
 - `fastapi`: For the optional REST API
 - `uvicorn`: ASGI server for the REST API
-
-```bash
 
 ##  Quick Start
 
@@ -701,102 +627,6 @@ High-level integration with MCP ecosystem.
 
 - `set_expression(expression, strength=1.0)`: Set a facial expression
 
-##  Development
-
-### Setup
-
-```bash
-
-# Clone the repository
-
-
-git clone https://github.com/yourusername/avatarmcp.git
-cd avatarmcp
-
-# Install development dependencies
-pip install -e ".[dev]"
-
-
-
-
-
-
-# Install pre-commit hooks
-pre-commit install
-
-
-
-
-
-```
-
-### Testing
-
-```bash
-
-# Install dev dependencies
-uv sync --dev
-
-# Run all tests
-uv run pytest tests/ -v
-
-# Run specific test suites
-uv run pytest tests/test_portmanteau_tools.py -v
-uv run pytest tests/test_server.py -v
-uv run pytest tests/test_animation.py -v
-```
-
-The test suite includes:
-- **Portmanteau tool tests** (14 tests): Covers all 16 portmanteau tools — system_monitor (init/shutdown/status), avatar_manager (load/list/set_active/unload/errors), animation_manager (play/stop/no-active), chat_manager (full lifecycle), artifact_manager (scan), tool registration.
-- **Server tests** (5 tests): AvatarMCPServer lifecycle, tool instantiation, OSC helper, VRMManager integration.
-- **Animation tests** (6 tests): AnimationKeyframe, AnimationClip, AnimationController (play, update, blend, stop).
-- **VRM loader tests** (6 tests): File I/O, metadata extraction, bone loading, error handling.
-- **API tests** (2 tests): FastAPI TestClient health, model listing.
-- **Integration tests** (3 tests): Server start/stop, VRM scanning, OSC communication.
-
-**Status**: 49/49 tests passing. Legacy tests rewritten for current architecture.
-
-### Code Style
-
-```bash
-
-# Lint Python (Ruff)
-uv run ruff check .
-
-# Lint frontend (Biome)
-uv run --directory web_sota npx @biomejs/biome check .
-
-# Fix both
-uv run ruff check . --fix && uv run ruff format .
-uv run --directory web_sota npx @biomejs/biome check --apply .
-```
-
-### Code Style
-
-```bash
-
-# Format code
-
-
-black .
-
-# Sort imports
-isort .
-
-
-
-
-
-
-# Check code style
-flake8
-
-
-
-
-
-```
-
 ##  Contributing
 
 Contributions are welcome! Please read our [Contributing Guidelines](CONTRIBUTING.md) for details.
@@ -812,7 +642,7 @@ This project adheres to **SOTA 14.1** industrial standards for high-fidelity age
 - **Automation**: [Justfile](./justfile) recipes for all fleet operations (`just lint`, `just fix`, `just test`).
 - **Security**: Automated audits via `bandit` and `safety`.
 - **CI/CD**: GitHub Actions — lint, type-check, test, build, release. Python 3.12/3.13 matrix.
-- **Quality Gates**: 49 passing tests, Ruff + mypy + Bandit + Trivy in CI.
+- **Quality Gates**: 122 passing tests, Ruff + mypy + Bandit + Trivy in CI.
 - **Containers**: Docker Compose with Prometheus, Loki, Grafana, Promtail for full observability.
 
 ## Bugs
@@ -839,16 +669,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-Made with by **FlowEngineer sandraschi** | [GitHub](https://github.com/anomalyco/avatar-mcp)
+Made with by **FlowEngineer sandraschi** | [GitHub](https://github.com/sandraschi/avatar-mcp)
 
 
-##  Webapp Dashboard
-
-This MCP server includes a free, premium web interface for monitoring and control.
-By default, the web dashboard runs on port **10792**.
-*(Assigned ports: **10792** (Web dashboard frontend), **10793** (Web dashboard backend (API)))*
-
-To start the webapp:
-1. Navigate to the `webapp` (or `web`, `frontend`) directory.
-2. Run `start.bat` (Windows) or `./start.ps1` (PowerShell).
-3. Open `http://localhost:10792` in your browser.
