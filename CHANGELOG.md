@@ -7,7 +7,8 @@ First release with a Windows installer and a working Claude Desktop bundle.
 - **Avatar page** that shows the VRM avatar with idle motion, poses, expressions and mouth movement. The Control
   Center, Animation, Emotion and Audio pages drive the same avatar.
 - **Fractal generator** (command line and Python), see `docs/FRACTALS.md`.
-- **Digital human** tool and page (LongCat and MiniMax services, both separate installs).
+- **Digital human video** through `avatar_pipeline` and a separately installed LongCat service. The studio page and
+  its own tool are in the source but not connected yet.
 - **Chat with a local model** through Ollama or LM Studio.
 - `GET /api/v1/diagnostics` (listed in an earlier entry, but it did not exist) and `GET /api/v1/request-log`.
 - The top bar shows whether the backend really answers. In the installed app it can restart it.
@@ -24,6 +25,7 @@ First release with a Windows installer and a working Claude Desktop bundle.
   the fixed "System Online" badge now show real state or say what is not built.
 - **Installer**: the backend no longer loses numpy's math library and Pillow, a leftover backend from an old install
   is not used, and only this app's own backend is stopped at start, not any program on its port.
+- **Creative Pipeline page**: every action failed, because its arguments did not reach the tool in the form it takes.
 - **Metrics port** listens on 127.0.0.1 only.
 - README claims that were not true: `pip install avatarmcp` and `uvx avatarmcp` (the package is not on PyPI).
 

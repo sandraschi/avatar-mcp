@@ -332,6 +332,18 @@ def test_request_log_counts_page_requests_but_not_health_polls(client):
     assert after["requests"][-1]["status"] == 200
 
 
+@pytest.mark.parametrize("wrap", [False, True])
+def test_execute_reaches_the_real_tool_and_returns_its_dict(client, monkeypatch, wrap):
+    """The Creative Pipeline page sends flat arguments; the tools take one "params" object."""
+    monkeypatch.setattr(http_server, "mcp_srv", avatarmcp.server._web_server)
+    args = {"operation": "list_staging", "vrm_filename": "x.vrm", "export_after": False}
+    body = {"tool_name": "avatar_pipeline", "arguments": {"params": args} if wrap else args}
+    res = client.post("/api/v1/tools/execute", json=body)
+    assert res.status_code == 200, res.text
+    assert isinstance(res.json()["result"], dict)
+    assert res.json()["result"]["success"] is True
+
+
 def test_importing_the_package_leaves_stdout_alone():
     """Over stdio, stdout is the MCP protocol stream: one log line there breaks the client."""
     code = "import logging, avatarmcp; logging.getLogger('x').warning('hello')"

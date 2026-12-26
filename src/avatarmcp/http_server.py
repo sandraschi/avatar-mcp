@@ -306,21 +306,10 @@ async def execute_tool(req: ToolExecutionRequest):
         raise HTTPException(status_code=503, detail="Server not initialized")
 
     try:
-        mcp = mcp_srv.mcp
-        raw = mcp.call_tool(req.tool_name, req.arguments)
-        result = await raw if asyncio.iscoroutine(raw) else raw
-        # Normalize for JSON: extract content from result object or use as-is
-        if hasattr(result, "content"):
-            out = result.content
-        elif hasattr(result, "data"):
-            out = result.data
-        else:
-            out = result
-        if isinstance(out, list) and out and hasattr(out[0], "text"):
-            out = [getattr(c, "text", str(c)) for c in out]
-        elif isinstance(out, list) and len(out) == 1:
-            out = out[0].text if hasattr(out[0], "text") else out[0]
-        return {"status": "success", "result": out}
+        # The tools take one "params" object. Pages send its content; accept both forms.
+        args = req.arguments
+        params = args["params"] if set(args) == {"params"} else args
+        return {"status": "success", "result": await web_routes._run_tool(req.tool_name, params)}
     except Exception as e:
         logger.exception("Tool %s failed", req.tool_name)
         raise HTTPException(status_code=500, detail=str(e))

@@ -10,5 +10,6 @@
     "window_title_re": "Avatar MCP",
     "nsis_glob": "native/target/release/bundle/nsis/Avatar MCP_*_x64-setup.exe",
     "bridge_ok_text": "Backend online",
+    "nav_must_include": ["Avatar", "Creative Pipeline", "Intelligence Hub", "Settings", "Logging"],
     "uninstall_registry_filter": "*Avatar MCP*"
 }

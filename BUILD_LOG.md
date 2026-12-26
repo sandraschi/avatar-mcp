@@ -27,5 +27,6 @@ Met during the build:
 | `tsc`: `Property 'env' does not exist on type 'ImportMeta'` | Added `src/vite-env.d.ts` |
 | `.mcpb` pack: pollution check failed on two backup files in `mcpb/` | Moved the tracked one to `docs/legacy/` |
 | Package import wrote log lines to stdout, which breaks MCP over stdio | Log to stderr; covered by a test |
+| First installer test failed (12 of 13): the log showed `Tool avatar_pipeline failed` | `/api/v1/tools/execute` passes the arguments as `params`; covered by a test |
 
 Warnings that can be ignored: `Hidden import "tzdata" not found`, `authlib.jose module is deprecated`.
