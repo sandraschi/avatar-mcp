@@ -472,7 +472,9 @@ def cua_ocr_text(window_handle: int = 0, image_path: str = "") -> str:
             from PIL import Image
 
             # greyscale: Tesseract missed most of a dark page in colour (arxiv-mcp 0.7.1)
-            return pytesseract.image_to_string(Image.open(image_path).convert("L"))
+            # double size: small badges in the top bar were not read at 1x (avatar-mcp 0.5.0)
+            grey = Image.open(image_path).convert("L")
+            return pytesseract.image_to_string(grey.resize((grey.width * 2, grey.height * 2)))
         if window_handle:
             from PIL import Image
 
@@ -865,7 +867,9 @@ def verify_webview_bridge(output_dir: str):
         text = cua_ocr_text(0, snap_path or "")
         if not text and result and os.path.exists(snap_path):
             text = cua_ocr_text(image_path=snap_path)
-        if BRIDGE_OK_TEXT.lower() in text.lower() or "connected" in text.lower():
+        # Only the configured text counts. "connected" anywhere on the page used to pass too:
+        # avatar-mcp 0.5.0 passed on an unrelated label while its badge said "Connecting...".
+        if BRIDGE_OK_TEXT.lower() in text.lower():
             log(f"WebView bridge OK (found '{BRIDGE_OK_TEXT}' in screenshot OCR, attempt {attempt + 1})")
             return
         if attempt < 5:
@@ -1155,8 +1159,9 @@ def nav_click_through(output_dir: str):
         stable_rounds = 0
         for _ in range(15):
             if not _scroll_sidebar(w, handle, viewport, 3):
+                log("Scrolling discovery stopped: the wheel could not be used")
                 break
-            time.sleep(0.4)
+            time.sleep(1)  # the link list follows the wheel 0.5 s later, more on a busy PC
             grown = False
             for label, _el in _sidebar_links(w):
                 if label not in seen:

@@ -28,5 +28,7 @@ Met during the build:
 | `.mcpb` pack: pollution check failed on two backup files in `mcpb/` | Moved the tracked one to `docs/legacy/` |
 | Package import wrote log lines to stdout, which breaks MCP over stdio | Log to stderr; covered by a test |
 | First installer test failed (12 of 13): the log showed `Tool avatar_pipeline failed` | `/api/v1/tools/execute` passes the arguments as `params`; covered by a test |
+| The test's backend check passed on the word "CONNECTED" of a false Unity label, while the badge said "Connecting..." | OSC sender really started, status made honest; the test accepts only the badge text and reads the screenshot at double size |
+| The test found only 15 or 16 of 21 pages, on a busy PC | The page body scrolled instead of the sidebar (fixed); the test waits 1 s per scroll step and requires the lower pages |
 
 Warnings that can be ignored: `Hidden import "tzdata" not found`, `authlib.jose module is deprecated`.
