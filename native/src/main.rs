@@ -2,10 +2,7 @@
 
 mod backend;
 
-// Optional: uncomment for MCP client registration (Cursor / Claude Desktop)
-// mod mcp_client;
-
-use backend::{BackendProcess, spawn_backend};
+use backend::{log_line, spawn_backend, stop_managed_child, BackendProcess};
 use tauri::{Emitter, Manager};
 
 #[tauri::command]
@@ -22,16 +19,11 @@ fn main() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_process::init())
         .manage(BackendProcess(std::sync::Mutex::new(None)))
-        .invoke_handler(tauri::generate_handler![
-            start_backend,
-            // Optional: uncomment for MCP client registration
-            // mcp_client::get_mcp_registration_status,
-            // mcp_client::register_mcp_clients
-        ])
+        .invoke_handler(tauri::generate_handler![start_backend])
         .setup(|app| {
             let handle = app.handle().clone();
             if let Err(e) = spawn_backend(handle.clone(), app.state::<BackendProcess>().inner()) {
-                eprintln!("Backend error: {e}");
+                log_line(&handle, &format!("Backend error: {e}"));
                 let _ = handle.emit("backend-status", format!("error: {e}"));
             }
             Ok(())
@@ -39,10 +31,8 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("error building tauri application")
         .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
-                if let Some(mut child) = app.state::<BackendProcess>().0.lock().unwrap().take() {
-                    let _ = child.kill();
-                }
+            if let tauri::RunEvent::Exit | tauri::RunEvent::ExitRequested { .. } = event {
+                stop_managed_child(app.state::<BackendProcess>().inner());
             }
         });
 }

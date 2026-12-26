@@ -1,7 +1,7 @@
 {
     "$schema": "https://schema.tauri.app/config/2",
     "productName": "Avatar MCP",
-    "version": "0.1.0",
+    "version": "0.5.0",
     "identifier": "com.sandraschi.avatar-mcp",
     "build": {
         "frontendDist": "../web_sota/dist"
@@ -15,11 +15,12 @@
                 "height": 860,
                 "minWidth": 700,
                 "minHeight": 500,
-                "resizable": true
+                "resizable": true,
+                "zoomHotkeysEnabled": true
             }
         ],
         "security": {
-            "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:10793 ipc: http://ipc.localhost; img-src 'self' data: http://127.0.0.1:10793; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+            "csp": "default-src 'self'; connect-src 'self' blob: data: http://127.0.0.1:* http://localhost:* https://raw.githubusercontent.com ipc: http://ipc.localhost; img-src 'self' data: blob: http://127.0.0.1:11330; media-src 'self' data: blob: http://127.0.0.1:11330; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
         }
     },
     "bundle": {
@@ -28,7 +29,8 @@
         "icon": ["icons/icon.png", "icons/icon.ico"],
         "resources": [
             "resources/avatar-mcp-backend.exe",
-            "resources/.env.example"],
+            "resources/.env.example"
+        ],
         "windows": {
             "webviewInstallMode": {
                 "type": "skip"
@@ -41,7 +43,3 @@
     },
     "plugins": {}
 }
-
-
-
-
