@@ -13,8 +13,7 @@ interface Health {
 interface ApiStatus {
     active_avatars?: number;
     system_load_pct?: number;
-    unity_engine?: string;
-    vrchat_bridge?: string;
+    osc_output?: string;
     error?: string;
 }
 
@@ -73,14 +72,14 @@ export function Status() {
                 </Card>
                 <Card className="border-slate-800 bg-slate-950/50">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-slate-200">Bridge</CardTitle>
+                        <CardTitle className="text-sm font-medium text-slate-200">OSC Output</CardTitle>
                         <Network className="h-4 w-4 text-emerald-500" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-white uppercase">
-                            {status?.vrchat_bridge ?? (status?.error ? 'Error' : '—')}
+                            {status?.osc_output ?? (status?.error ? 'Error' : '-')}
                         </div>
-                        <p className="text-xs text-slate-500">MCP bridge status</p>
+                        <p className="text-xs text-slate-500">Sent one way, never confirmed</p>
                     </CardContent>
                 </Card>
                 <Card className="border-slate-800 bg-slate-950/50">

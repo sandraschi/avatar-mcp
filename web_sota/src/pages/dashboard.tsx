@@ -1,25 +1,17 @@
 import { useState, useEffect } from "react";
 import { API_BASE } from "../lib/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, GitMerge, Box, Cpu, Shield } from "lucide-react";
+import { Activity, GitMerge, Cpu } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface SystemStatus {
     active_avatars?: number;
     system_load_pct?: number;
-    unity_engine?: string;
-    vrchat_bridge?: string;
-    osc_pipeline?: string;
+    osc_output?: string;
 }
 
 export function Dashboard() {
-    const [status, setStatus] = useState<SystemStatus>({
-        active_avatars: 0,
-        system_load_pct: 0,
-        unity_engine: "loading...",
-        vrchat_bridge: "loading...",
-        osc_pipeline: "loading...",
-    });
+    const [status, setStatus] = useState<SystemStatus>({});
 
     const [version, setVersion] = useState<string | null>(null);
 
@@ -65,7 +57,7 @@ export function Dashboard() {
             </div>
 
             {/* KPI Cards */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <Card className="border-slate-800 bg-slate-950/40 backdrop-blur-xl hover:border-emerald-500/30 transition-all duration-300">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-slate-300">
@@ -75,7 +67,7 @@ export function Dashboard() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold text-white tracking-tighter">{status.active_avatars ?? "—"}</div>
-                        <p className="text-xs text-slate-500 mt-1">Fleet Presence Status</p>
+                        <p className="text-xs text-slate-500 mt-1">Loaded in the backend</p>
                     </CardContent>
                 </Card>
 
@@ -92,49 +84,19 @@ export function Dashboard() {
                     </CardContent>
                 </Card>
 
-                <Card className="border-slate-800 bg-slate-950/40 backdrop-blur-xl hover:border-purple-500/30 transition-all duration-300">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium text-slate-300">
-                            Unity Engine
-                        </CardTitle>
-                        <Box className="h-4 w-4 text-purple-400" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-3xl font-bold text-white tracking-tighter uppercase">{status.unity_engine ?? "—"}</div>
-                        <p className="text-xs text-slate-500 mt-1">Simulation Environment</p>
-                    </CardContent>
-                </Card>
-
                 <Card className="border-slate-800 bg-slate-950/40 backdrop-blur-xl hover:border-orange-500/30 transition-all duration-300">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium text-slate-300">
-                            OSC Pipeline
+                            OSC Output
                         </CardTitle>
                         <GitMerge className="h-4 w-4 text-orange-400" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-3xl font-bold text-white tracking-tighter uppercase">{status.osc_pipeline}</div>
-                        <p className="text-xs text-slate-500 mt-1">Real-time Telemetry Pipe</p>
+                        <div className="text-3xl font-bold text-white tracking-tighter uppercase">{status.osc_output ?? "-"}</div>
+                        <p className="text-xs text-slate-500 mt-1">Sent one way: nothing shows whether Unity or VRChat is listening</p>
                     </CardContent>
                 </Card>
             </div>
-
-            <Card className="border-slate-800 bg-slate-950/40 backdrop-blur-xl">
-                <CardHeader>
-                    <CardTitle className="text-white flex items-center gap-2">
-                        <Shield className="h-4 w-4 text-emerald-400" />
-                        OSC Bridge
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm font-bold leading-none text-slate-200 font-mono tracking-wider uppercase">
-                        {status.vrchat_bridge ?? "-"}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-2">
-                        Reported by the backend. "active" means the OSC sender started, not that VRChat or Unity is listening.
-                    </p>
-                </CardContent>
-            </Card>
         </div>
     );
 }

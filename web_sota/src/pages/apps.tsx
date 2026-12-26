@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import { FLEET_REGISTRY } from '@/common/apps-catalog';
 import { FleetCard } from '@/common/FleetCard';
 
@@ -10,10 +10,6 @@ export function Apps() {
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight text-white">Fleet Navigation</h2>
                     <p className="text-slate-400">Connect to other SOTA standard applications with one-click orchestration.</p>
-                </div>
-                <div className="flex items-center gap-2 rounded-md bg-slate-800/50 px-3 py-1 text-xs text-slate-300 border border-slate-700">
-                    <Activity className="h-3 w-3 text-emerald-500" />
-                    Fleet Sync Active
                 </div>
             </div>
 

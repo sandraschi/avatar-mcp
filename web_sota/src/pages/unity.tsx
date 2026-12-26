@@ -13,14 +13,14 @@ export function Unity() {
         const refresh = () =>
             fetch(API_BASE + "/api/v1/status")
                 .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-                .then((d: { unity_engine?: string }) => { setEngine(d.unity_engine ?? null); setOffline(false); })
+                .then((d: { osc_output?: string }) => { setEngine(d.osc_output ?? null); setOffline(false); })
                 .catch(() => { setEngine(null); setOffline(true); });
         refresh();
         const iv = setInterval(refresh, 5000);
         return () => clearInterval(iv);
     }, []);
 
-    const on = engine === "connected";
+    const on = engine === "on";
 
     return (
         <div className="space-y-6">
@@ -37,13 +37,13 @@ export function Unity() {
             <Card className="border-slate-800 bg-slate-950/50">
                 <CardHeader className="pb-2">
                     <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
-                        Reported state
+                        OSC output
                     </CardDescription>
                     <CardTitle className="text-2xl font-bold text-white uppercase">{engine ?? "-"}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="text-xs text-slate-400">
-                        "connected" only means OSC output is enabled in the backend. It does not prove a Unity
+                        "on" only means the backend can send OSC messages. It does not prove a Unity
                         instance is running or receiving.
                     </div>
                 </CardContent>

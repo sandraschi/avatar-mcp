@@ -6,8 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Radio } from "lucide-react";
 
 interface OscStatus {
-    vrchat_bridge?: string;
-    osc_pipeline?: string;
+    osc_output?: string;
 }
 
 export function VRChat() {
@@ -25,7 +24,7 @@ export function VRChat() {
         return () => clearInterval(iv);
     }, []);
 
-    const sending = status?.osc_pipeline === "streaming";
+    const sending = status?.osc_output === "on";
 
     return (
         <div className="space-y-6">
@@ -48,15 +47,15 @@ export function VRChat() {
                 <Card className="border-slate-800 bg-slate-950/50">
                     <CardHeader className="pb-2">
                         <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
-                            OSC bridge
+                            OSC output
                         </CardDescription>
                         <CardTitle className="text-2xl font-bold text-white uppercase">
-                            {status?.vrchat_bridge ?? "-"}
+                            {status?.osc_output ?? "-"}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="text-xs text-slate-400">
-                            "active" means the OSC sender started. It does not prove VRChat is running or listening.
+                            "on" means the backend can send. It does not prove VRChat is running or listening.
                         </div>
                     </CardContent>
                 </Card>
@@ -64,15 +63,14 @@ export function VRChat() {
                 <Card className="border-slate-800 bg-slate-950/50">
                     <CardHeader className="pb-2">
                         <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-slate-500">
-                            OSC pipeline
+                            Message format
                         </CardDescription>
-                        <CardTitle className="text-2xl font-bold text-white uppercase">
-                            {status?.osc_pipeline ?? "-"}
-                        </CardTitle>
+                        <CardTitle className="text-2xl font-bold text-white">Own addresses</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="text-xs text-slate-400">
-                            Messages are sent one way. Nothing is read back from VRChat.
+                            Messages go to addresses such as /avatar/emotion/..., not to VRChat's /avatar/parameters/...,
+                            so VRChat itself does not react to them yet. Nothing is read back.
                         </div>
                     </CardContent>
                 </Card>

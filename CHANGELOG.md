@@ -25,6 +25,8 @@ First release with a Windows installer and a working Claude Desktop bundle.
   the fixed "System Online" badge now show real state or say what is not built.
 - **Installer**: the backend no longer loses numpy's math library and Pillow, a leftover backend from an old install
   is not used, and only this app's own backend is stopped at start, not any program on its port.
+- **OSC output**: the web and installed app never started the sender, while the pages said "connected" and
+  "streaming". It now sends, and the pages show only whether it can. Unity commands with several values work.
 - **Creative Pipeline page**: every action failed, because its arguments did not reach the tool in the form it takes.
 - **Metrics port** listens on 127.0.0.1 only.
 - README claims that were not true: `pip install avatarmcp` and `uvx avatarmcp` (the package is not on PyPI).
@@ -33,7 +35,8 @@ First release with a Windows installer and a working Claude Desktop bundle.
 - The chat tools `avatar_control` and `animation_control` answer "success" without moving the avatar.
 - Animation lists come from a built-in set, not from the VRM file.
 - Export is simulated unless blender-mcp is running.
-- VRChat and Unity status means "OSC is on", not that the other program answered.
+- OSC status "on" means the app can send, not that Unity or VRChat answered. VRChat does not react yet: the messages
+  do not use its `/avatar/parameters/...` addresses.
 
 ## [0.4.1] - 2026-08-17
 

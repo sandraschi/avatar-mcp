@@ -44,7 +44,8 @@ Details and troubleshooting: [INSTALL.md](INSTALL.md). Running from source: [doc
 | Chat with a local model (Ollama, LM Studio) | Implemented; needs one of them running |
 | Fractal generator | Implemented (command line and Python) |
 | Export to other formats | Partial: real only with blender-mcp running, otherwise the result is simulated |
-| VRChat and Unity | Partial: messages are sent over OSC, there is no confirmation that they arrive |
+| Unity | Partial: messages are sent over OSC, there is no confirmation that they arrive |
+| VRChat | Partial: messages are sent over OSC to this app's own addresses, not VRChat's `/avatar/parameters/...`, so VRChat does not react to them yet |
 | Digital human video | Partial: `avatar_pipeline` can drive a separate LongCat service; the studio page is not connected yet |
 | Animation clips read from VRM files | Planned: the built-in clip list is used |
 | Chat tools `avatar_control` and `animation_control` | Planned: they answer "success" without moving the avatar |
