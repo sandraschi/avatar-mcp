@@ -5,7 +5,6 @@ Uses the canonical server.py (AvatarMCPServer).
 """
 
 import logging
-import os
 import sys
 
 try:
@@ -21,9 +20,6 @@ except OSError as e:
 
 
 def main():
-    log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "logs", "mcp_server.log")
-    os.makedirs(os.path.dirname(log_file), exist_ok=True)
-
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(levelname)s - %(message)s",

@@ -19,8 +19,9 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 # Internal imports
-from avatarmcp import web_routes
+from avatarmcp import __version__, web_routes
 from avatarmcp.activity_log import ActivityLogHandler, activity_log
+from avatarmcp.request_log import LOG_PATH, RequestLog, RequestLogMiddleware
 from avatarmcp.server import AvatarMCPServer
 
 logging.basicConfig(level=logging.INFO)
@@ -67,7 +68,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="AvatarMCP SOTA API",
     description="State-of-the-Art HTTP Orchestration for VRM Avatars",
-    version="2026.2.17",
+    version=__version__,
     lifespan=lifespan,
 )
 
@@ -76,6 +77,8 @@ web_routes.get_server = lambda: mcp_srv
 web_routes.llm_settings = _llm_settings
 app.include_router(web_routes.router)
 
+request_log = RequestLog()
+app.add_middleware(RequestLogMiddleware, log=request_log)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -201,9 +204,32 @@ async def health():
     return {
         "status": "ok",
         "server": "avatarmcp-http-sota",
-        "version": "2026.2.17",
+        "version": __version__,
         "uptime": time.time() - (mcp_srv.start_time if mcp_srv else time.time()),
         "bridge_active": mcp_srv is not None,
+    }
+
+
+@app.get(LOG_PATH, include_in_schema=False)
+async def get_request_log():
+    """Requests that reached this backend (proof for the installer smoke test)."""
+    return request_log.snapshot()
+
+
+@app.get("/api/v1/diagnostics")
+async def diagnostics():
+    """Tool list and host load, measured now (the installer smoke test reads this)."""
+    import psutil
+
+    return {
+        "success": mcp_srv is not None,
+        "server": "avatarmcp",
+        "version": __version__,
+        "tools": [t["name"] for t in await list_tools()],
+        "system": {
+            "cpu_percent": psutil.cpu_percent(interval=0.1),
+            "memory_percent": psutil.virtual_memory().percent,
+        },
     }
 
 

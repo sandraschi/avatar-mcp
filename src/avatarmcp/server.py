@@ -18,6 +18,7 @@ from typing import Any
 from fastmcp import FastMCP
 from fastmcp.server import create_proxy
 
+from avatarmcp import __version__
 from avatarmcp.handlers.chatbot_handler import ChatbotHandler
 from avatarmcp.metrics import MetricsCollector
 from avatarmcp.models.vrm_manager import VRMManager
@@ -174,7 +175,7 @@ class AvatarMCPServer:
         """Initialize the MCP server."""
         self.mcp = FastMCP(
             name="avatarmcp",
-            version="0.1.0",
+            version=__version__,
             lifespan=self.lifespan,
             instructions="""State-of-the-art MCP server for VRM avatar management and animation.
 

@@ -1,10 +1,13 @@
 """Tests for the web UI endpoints (web_routes), shared state (web_state) and activity log."""
 
+import subprocess
+import sys
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
+import avatarmcp
 from avatarmcp import http_server, web_routes
 from avatarmcp.activity_log import ActivityLog
 from avatarmcp.web_state import WebState, resolve_clip
@@ -306,6 +309,35 @@ def test_chat_without_any_llm_is_503(client, monkeypatch):
     monkeypatch.setattr(web_routes, "llm_settings", {})
     res = client.post("/api/ai/chat", json={"message": "hi"})
     assert res.status_code == 503 and "No LLM available" in res.json()["message"]
+
+
+# --- what the installed app and MCP clients rely on --------------------------------------------
+
+
+def test_diagnostics_lists_the_real_tools(client, monkeypatch):
+    tools = [SimpleNamespace(name="avatar_manager", description="", parameters={})]
+    monkeypatch.setattr(http_server, "mcp_srv", SimpleNamespace(mcp=SimpleNamespace(list_tools=lambda: tools)))
+    body = client.get("/api/v1/diagnostics").json()
+    assert body["success"] is True and body["tools"] == ["avatar_manager"]
+    assert body["version"] == avatarmcp.__version__
+
+
+def test_request_log_counts_page_requests_but_not_health_polls(client):
+    before = client.get("/api/v1/request-log").json()["count"]
+    client.get("/api/v1/health")
+    client.get("/api/v1/intelligence/loops")
+    after = client.get("/api/v1/request-log").json()
+    assert after["count"] == before + 1
+    assert after["requests"][-1]["path"] == "/api/v1/intelligence/loops"
+    assert after["requests"][-1]["status"] == 200
+
+
+def test_importing_the_package_leaves_stdout_alone():
+    """Over stdio, stdout is the MCP protocol stream: one log line there breaks the client."""
+    code = "import logging, avatarmcp; logging.getLogger('x').warning('hello')"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, check=True)
+    assert done.stdout == ""
+    assert "hello" in done.stderr
 
 
 # --- no invented status ------------------------------------------------------------------------

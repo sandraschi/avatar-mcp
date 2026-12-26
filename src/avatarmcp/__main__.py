@@ -31,6 +31,7 @@ if "--stdio" in sys.argv or "--mcp" in sys.argv:
     _stdio_original_stdout = sys.stdout
     sys.stdout = _DevNullStdout()
 
+from . import LOG_FILE
 from .server import AvatarMCPServer, run_server
 
 logger = logging.getLogger(__name__)
@@ -67,7 +68,7 @@ def _restore_stdout_for_mcp():
 def mcp_main() -> int:
     """Run the MCP server for Claude/Cursor (stdio)."""
     log_level = logging.DEBUG if "--debug" in sys.argv else logging.INFO
-    log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "logs", "mcp_main.log")
+    log_file = str(LOG_FILE.with_name("mcp_main.log"))
     _configure_logging(log_level, log_file, use_stderr=True)
 
     try:
@@ -80,10 +81,24 @@ def mcp_main() -> int:
         return 1
 
 
+def http_main() -> int:
+    """Run the web API (what the dashboard and the installed app talk to)."""
+    import uvicorn
+
+    from .http_server import app
+
+    port = int(os.environ.get("MCP_PORT") or os.environ.get("PORT") or 10793)
+    uvicorn.run(app, host=os.environ.get("MCP_HOST", "127.0.0.1"), port=port, log_level="info")
+    return 0
+
+
 def main() -> int:
     """Main entry point for the AvatarMCP server."""
-    if "--mcp" in sys.argv or "--stdio" in sys.argv:
+    transport = os.environ.get("MCP_TRANSPORT", "").lower()
+    if "--mcp" in sys.argv or "--stdio" in sys.argv or transport == "stdio":
         return mcp_main()
+    if transport == "http":
+        return http_main()
 
     parser = argparse.ArgumentParser(description="AvatarMCP - Avatar Model Control Protocol Server")
     parser.add_argument("--host", default="0.0.0.0", help="Host to bind the MCP server to")
@@ -101,7 +116,7 @@ def main() -> int:
     args = parser.parse_args()
 
     log_level = logging.DEBUG if args.debug else logging.INFO
-    log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "logs", "avatarmcp.log")
+    log_file = str(LOG_FILE)
     _configure_logging(log_level, log_file)
 
     logger.info("Starting AvatarMCP server...")

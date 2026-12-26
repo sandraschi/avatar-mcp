@@ -24,6 +24,18 @@ class AnimationManagerTool:
 
         @self.mcp_server.mcp.tool()
         async def animation_manager(params: dict[str, Any]) -> dict[str, Any]:
+            """Play and combine animations on the active avatar.
+
+            params["operation"] is one of:
+                - "play": name (default "idle"), loop, weight, speed
+                - "stop": name, fade_out (seconds)
+                - "list": animations of the active avatar
+                - "sequence_create": sequence_name, steps
+                - "sequence_play": sequence_name
+                - "blend_layers": layers, avatar_id (default: the active avatar)
+
+            Returns a dict with "status" ("success" or "error") and "message" or the result.
+            """
             try:
                 operation = params.get("operation")
                 if not operation:

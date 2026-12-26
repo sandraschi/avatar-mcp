@@ -20,15 +20,18 @@ logging.basicConfig(
     level=logging.DEBUG,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
-    handlers=[logging.StreamHandler(sys.stdout), logging.FileHandler(LOG_FILE, mode="w")],
+    # stderr, never stdout: over stdio, stdout carries the MCP JSON-RPC stream.
+    handlers=[logging.StreamHandler(sys.stderr), logging.FileHandler(LOG_FILE, mode="w")],
 )
 logging.getLogger("asyncio").setLevel(logging.WARNING)
+
+# Before the imports below: server.py reads it.
+__version__ = "0.5.0"
 
 # Always-available exports (canonical FastMCP 3.1 server)
 from .models.vrm import VRMModel
 from .server import AvatarMCPServer, run_server
 
-__version__ = "0.3.0"
 __author__ = "AvatarMCP Team"
 __license__ = "MIT"
 

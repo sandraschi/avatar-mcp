@@ -24,6 +24,20 @@ class AvatarManagerTool:
 
         @self.mcp_server.mcp.tool()
         async def avatar_manager(params: dict[str, Any]) -> dict[str, Any]:
+            """Load, list and activate VRM avatars. Call system_monitor(operation="initialize") first.
+
+            params["operation"] is one of:
+                - "load": load a .vrm file. path (required), make_active (default true)
+                - "unload": avatar_id
+                - "list": all loaded avatars
+                - "set_active": avatar_id
+                - "get_active": the active avatar
+                - "get_metadata": avatar_id
+                - "set_thumbnail": avatar_id, icon_path
+                - "get_thumbnail_path": avatar_id
+
+            Returns a dict with "status" ("success" or "error") and "message" or the result.
+            """
             try:
                 if not self.mcp_server.initialized:
                     raise RuntimeError("Server not initialized. Call 'initialize' first.")
