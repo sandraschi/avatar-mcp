@@ -1,0 +1,27 @@
+# Fleet: mcp-central-docs/templates/pre-commit-config.yaml.template
+# Setup: uv run pre-commit install
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.0
+    hooks:
+      - id: ruff
+        exclude: ^(mcpb|native|scripts)/
+        args: [--fix]
+      - id: ruff-format
+        exclude: ^(mcpb|native|scripts)/
+
+  - repo: local
+    hooks:
+      - id: biome-web
+        name: biome lint (changed web files)
+        entry: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/pre-commit-biome.ps1
+        language: system
+        files: ^web_sota/src/.*\.(ts|tsx|js|jsx)$
+        require_serial: true
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [--maxkb=5120]

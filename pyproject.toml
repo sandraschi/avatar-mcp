@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "avatarmcp"
-version = "0.4.1"
+version = "0.5.0"
 description = "MCP server for managing and animating VRM avatars"
 readme = "README.md"
 requires-python = ">=3.12"
 license = {text = "MIT"}
 authors = [
-    {name = "AvatarMCP Team", email = "dev@avatarmcp.example.com"}
+    {name = "Sandra Schipal"}
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -58,10 +58,10 @@ dev = [
 avatarmcp = "avatarmcp.server:AvatarMCPServer"
 
 [project.urls]
-Homepage = "https://github.com/yourusername/avatarmcp"
-Documentation = "https://github.com/yourusername/avatarmcp#readme"
-Issues = "https://github.com/yourusername/avatarmcp/issues"
-Source = "https://github.com/yourusername/avatarmcp"
+Homepage = "https://github.com/sandraschi/avatar-mcp"
+Documentation = "https://github.com/sandraschi/avatar-mcp#readme"
+Issues = "https://github.com/sandraschi/avatar-mcp/issues"
+Source = "https://github.com/sandraschi/avatar-mcp"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -112,10 +112,13 @@ indent-style = "space"
 
 [dependency-groups]
 dev = [
+    "pre-commit>=4.7.0",
     "pyinstaller>=6.22.2",
+    "pytesseract>=0.3.13",
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",
     "pytest-cov>=3.0.0",
     "pywin32>=311",
+    "pywinauto>=0.6.9",
     "ruff>=0.16.0,<0.17",
 ]
