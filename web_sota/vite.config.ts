@@ -9,6 +9,17 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          three: ["three", "@pixiv/three-vrm"],
+        },
+      },
+    },
+  },
   server: {
     allowedHosts: ['goliath'],
     port: 10792,

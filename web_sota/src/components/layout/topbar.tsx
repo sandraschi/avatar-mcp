@@ -4,7 +4,9 @@ import { APPS_CATALOG } from '@/common/apps-catalog';
 import { LayoutGrid, ExternalLink, HelpCircle, Moon, Sun } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { API_BASE } from '@/lib/api';
+import { restartBackend, type ConnectionState } from '@/lib/connection';
 import { pageTitle } from './nav-items';
 
 // EXPERIMENTAL light mode (invert hack). Not fleet standard — see index.css.
@@ -33,7 +35,13 @@ function useExperimentalTheme() {
     return { light, toggle: () => setLight((v) => !v) };
 }
 
-export function Topbar() {
+const CONNECTION_LOOK: Record<ConnectionState, { label: string; pill: string; dot: string }> = {
+    connected: { label: 'Backend online', pill: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-500', dot: 'bg-emerald-500' },
+    connecting: { label: 'Connecting...', pill: 'border-amber-500/20 bg-amber-500/10 text-amber-500', dot: 'bg-amber-500 animate-pulse' },
+    offline: { label: 'Backend offline', pill: 'border-red-500/20 bg-red-500/10 text-red-400', dot: 'bg-red-500' },
+};
+
+export function Topbar({ connection }: { connection: ConnectionState }) {
     const { light, toggle } = useExperimentalTheme();
     const { pathname } = useLocation();
     return (
@@ -57,18 +65,27 @@ export function Topbar() {
                 </button>
 
                 {/* System Status Indicator */}
-                <div className="mr-4 flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 text-xs text-emerald-500 border border-emerald-500/20">
-                    <span className="relative flex h-2 w-2">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
-                    </span>
-                    System Online
+                {connection === 'offline' && API_BASE && (
+                    <button
+                        type="button"
+                        onClick={() => restartBackend().catch((e) => window.alert(`Could not start the backend: ${e}`))}
+                        className="rounded-md border border-slate-800 bg-slate-900/50 px-3 py-1 text-xs text-slate-300 hover:bg-slate-800"
+                    >
+                        Restart backend
+                    </button>
+                )}
+                <div
+                    data-testid="backend-status"
+                    className={`mr-4 flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${CONNECTION_LOOK[connection].pill}`}
+                >
+                    <span className={`h-2 w-2 rounded-full ${CONNECTION_LOOK[connection].dot}`} />
+                    {CONNECTION_LOOK[connection].label}
                 </div>
 
                 {/* Global Apps Navigation */}
                 <DropdownMenu.Root>
                     <DropdownMenu.Trigger asChild>
-                        <button className="flex items-center gap-2 rounded-md border border-slate-800 bg-slate-900/50 px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-700">
+                        <button type="button" className="flex items-center gap-2 rounded-md border border-slate-800 bg-slate-900/50 px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-700">
                             <LayoutGrid className="h-4 w-4" />
                             Apps
                         </button>
@@ -102,9 +119,9 @@ export function Topbar() {
                     </DropdownMenu.Portal>
                 </DropdownMenu.Root>
 
-                <button className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 bg-slate-900/50 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
+                <Link to="/help" aria-label="Help" className="flex h-8 w-8 items-center justify-center rounded-md border border-slate-800 bg-slate-900/50 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
                     <HelpCircle className="h-4 w-4" />
-                </button>
+                </Link>
             </div>
         </header>
     );

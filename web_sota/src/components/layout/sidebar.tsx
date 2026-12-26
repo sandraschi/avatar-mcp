@@ -55,6 +55,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
 
             <div className="border-t border-slate-800 p-2">
                 <button
+                    type="button"
                     onClick={onToggle}
                     className="flex w-full items-center justify-center rounded-md p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
                 >

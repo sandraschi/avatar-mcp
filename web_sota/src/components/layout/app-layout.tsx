@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
+import { useBackendConnection } from '@/lib/connection';
 // import { Toaster } from '@/components/ui/toaster';
 
 interface AppLayoutProps {
@@ -8,6 +9,7 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
+    const { state, loadKey } = useBackendConnection();
     // Persisted sidebar state, read once on first render.
     const [collapsed, setCollapsed] = useState(() => {
         try {
@@ -28,9 +30,9 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="flex flex-1 overflow-hidden">
                 <Sidebar collapsed={collapsed} onToggle={handleToggle} />
                 <div className="flex flex-1 flex-col overflow-hidden">
-                    <Topbar />
+                    <Topbar connection={state} />
                     <main className="flex-1 overflow-y-auto p-6 scroll-smooth">
-                        <div className="mx-auto max-w-7xl animate-in fade-in duration-500">
+                        <div key={loadKey} className="mx-auto max-w-7xl animate-in fade-in duration-500">
                             {children}
                         </div>
                     </main>
