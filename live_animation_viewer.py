@@ -58,7 +58,7 @@ class LiveAnimationViewer:
                             if len(faces.shape) == 2 and faces.shape[1] == 3:
                                 pv_faces = []
                                 for face in faces:
-                                    pv_faces.extend([3] + list(face))
+                                    pv_faces.extend([3, *list(face)])
                                 pv_mesh = pv.PolyData(vertices, pv_faces)
                             else:
                                 pv_mesh = pv.PolyData(vertices)

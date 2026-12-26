@@ -56,7 +56,7 @@ def main():
                                 # Triangular faces
                                 pv_faces = []
                                 for face in faces:
-                                    pv_faces.extend([3] + list(face))
+                                    pv_faces.extend([3, *list(face)])
                                 pv_mesh = pv.PolyData(vertices, pv_faces)
                             else:
                                 # Try as points if faces don't work

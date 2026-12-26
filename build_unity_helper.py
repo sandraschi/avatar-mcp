@@ -82,7 +82,7 @@ if (-not $UnityPath) {
         "C:\\Program Files\\Unity\\Hub\\Editor\\2023.3.0f1\\Editor\\Unity.exe",
         "C:\\Program Files\\Unity\\Editor\\Unity.exe"
     )
-    
+
     foreach ($path in $possiblePaths) {
         if (Test-Path $path) {
             $UnityPath = $path
@@ -140,10 +140,10 @@ Write-Host "Command: $UnityPath $($UnityArgs -join ' ')" -ForegroundColor Gray
 
 try {
     $process = Start-Process -FilePath $UnityPath -ArgumentList $UnityArgs -Wait -PassThru -NoNewWindow
-    
+
     if ($process.ExitCode -eq 0) {
         Write-Host "✅ Build completed successfully!" -ForegroundColor Green
-        
+
         if (Test-Path "$OutputPath\\DesktopAvatar.exe") {
             $fileSize = (Get-Item "$OutputPath\\DesktopAvatar.exe").Length / 1MB
             Write-Host "📦 Output: DesktopAvatar.exe ($([math]::Round($fileSize, 2)) MB)" -ForegroundColor Green

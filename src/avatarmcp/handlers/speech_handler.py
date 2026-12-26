@@ -35,6 +35,7 @@ def _sd() -> Any:
         _sounddevice = sounddevice
     return _sounddevice
 
+
 logger = logging.getLogger(__name__)
 
 # Type aliases

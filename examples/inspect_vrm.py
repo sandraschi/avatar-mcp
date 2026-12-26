@@ -14,7 +14,7 @@ temp_glb = vrm_path.with_suffix(".glb")  # new temporary path
 vrm_path.rename(temp_glb)  # <-- rename on disk
 
 # --------------------------------------------------------------------
-# 3️⃣ Load it – here we use the *instance* method
+# 3️⃣ Load it - here we use the *instance* method
 glf_loader = GLTF2()  # create an instance
 glf_loader.load(temp_glb.as_posix())  # <-- this returns the same instance
 gltf = glf_loader  # now `gltf` is a GLTF2 object
@@ -28,7 +28,7 @@ temp_glb.rename(vrm_path)  # <-- rename back
 vrm_ext = gltf.extensions.get("VRM")
 
 # --------------------------------------------------------------------
-# 6️⃣ Pretty‑print the information you care about
+# 6️⃣ Pretty-print the information you care about
 print("=== VRM 1.0 Metadata ===")
 print(json.dumps(vrm_ext.metadata.__dict__, indent=2))
 
