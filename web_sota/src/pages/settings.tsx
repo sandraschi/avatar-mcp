@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { API_BASE } from "../lib/api";
+import { API_BASE, BACKEND_PORT } from "../lib/api";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Download, Upload, Shield, Globe, Cpu } from "lucide-react";
+import { Download, Upload, Globe, Cpu } from "lucide-react";
 
 const CONFIG_KEYS = ["llm_provider", "llm_model"];
 
@@ -73,15 +72,21 @@ export function Settings() {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                             <Label className="text-slate-400 text-[10px] uppercase font-bold">Backend API Port</Label>
-                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10793" readOnly />
+                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue={BACKEND_PORT} readOnly />
                         </div>
-                        <div className="space-y-2">
-                            <Label className="text-slate-400 text-[10px] uppercase font-bold">Frontend Web Port</Label>
-                            <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10792" readOnly />
-                        </div>
-                        <p className="pt-2 text-xs text-slate-500">
-                            Ports are fixed in <code>fleet-start.config.ps1</code> at the repo root; change them there and restart.
-                        </p>
+                        {API_BASE ? (
+                            <p className="pt-2 text-xs text-slate-500">The installed app always uses this port.</p>
+                        ) : (
+                            <>
+                                <div className="space-y-2">
+                                    <Label className="text-slate-400 text-[10px] uppercase font-bold">Frontend Web Port</Label>
+                                    <Input className="bg-slate-900 border-slate-800 text-slate-100" defaultValue="10792" readOnly />
+                                </div>
+                                <p className="pt-2 text-xs text-slate-500">
+                                    Ports are fixed in <code>fleet-start.config.ps1</code> at the repo root; change them there and restart.
+                                </p>
+                            </>
+                        )}
                     </CardContent>
                 </Card>
 
@@ -108,7 +113,7 @@ function LLMSettings() {
     const [selectedModel, setSelectedModel] = useState("");
     const [status, setStatus] = useState<"loading"|"ready"|"error">("loading");
     useEffect(() => {
-        fetch(API_BASE + "/api/llm/providers").then(r => r.json()).then(d => {
+        fetch(`${API_BASE}/api/llm/providers`).then(r => r.json()).then(d => {
             setProviders(d);
             const savedP = localStorage.getItem("llm_provider") || "ollama";
             const savedM = localStorage.getItem("llm_model") || "";
@@ -117,9 +122,7 @@ function LLMSettings() {
             setSelectedModel(savedM && models.some((m:{name:string}) => m.name === savedM) ? savedM : (models[0]?.name || ""));
             setStatus(models.length > 0 ? "ready" : "error");
         }).catch(() => {
-            setProviders({ ollama: [{name:"llama3.2:3b"}] });
-            setSelectedModel(localStorage.getItem("llm_model") || "llama3.2:3b");
-            setStatus("ready");
+            setStatus("error");
         });
     }, []);
     const save = (p:string, m:string) => { localStorage.setItem("llm_provider", p); localStorage.setItem("llm_model", m); };
@@ -147,6 +150,11 @@ function LLMSettings() {
             >
                 {models.map((m) => <option key={m.name} value={m.name}>{m.name}</option>)}
             </select>
+            {status !== "loading" && models.length === 0 && (
+                <p className="text-xs text-amber-400">
+                    No models found. Start {selectedProvider === "ollama" ? "Ollama" : "LM Studio"} and open this page again.
+                </p>
+            )}
         </div>
     );
 }

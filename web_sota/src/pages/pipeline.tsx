@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { BACKEND_PORT } from '@/lib/api';
 import {
     Loader2,
     CloudDownload,
@@ -114,10 +115,10 @@ export function Pipeline() {
         run('depot_list', { scan_depot: true }, silent);
     }, [run]);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: load once, not on every keystroke
     useEffect(() => {
         void run('status', {}, true);
         void loadDepot(true);
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only bootstrap
     }, []);
 
     return (
@@ -139,7 +140,7 @@ export function Pipeline() {
                               : 'border-amber-800 text-amber-400 bg-amber-950/30'
                     }`}
                 >
-                    Pipeline {pipelineOnline === null ? 'checking…' : pipelineOnline ? 'online' : 'offline — start avatar-mcp :10793'}
+                    Pipeline {pipelineOnline === null ? 'checking…' : pipelineOnline ? 'online' : `offline: no backend on port ${BACKEND_PORT}`}
                 </div>
             </div>
 
@@ -154,12 +155,13 @@ export function Pipeline() {
                     <p className="text-sm text-slate-400">
                         OAuth at hub.vroid.com. Redirect:
                         {' '}
-                        <code className="text-emerald-400 text-xs">http://127.0.0.1:10793/api/v1/pipeline/hub/callback</code>
+                        <code className="text-emerald-400 text-xs">{`http://127.0.0.1:${BACKEND_PORT}/api/v1/pipeline/hub/callback`}</code>
                     </p>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div>
-                            <label className="text-xs font-bold uppercase text-slate-500 block mb-2">Character model ID</label>
+                            <label htmlFor="hubModelId" className="text-xs font-bold uppercase text-slate-500 block mb-2">Character model ID</label>
                             <input
+                                id="hubModelId"
                                 value={hubModelId}
                                 onChange={(e) => setHubModelId(e.target.value)}
                                 placeholder="From hub character URL"
@@ -167,8 +169,9 @@ export function Pipeline() {
                             />
                         </div>
                         <div>
-                            <label className="text-xs font-bold uppercase text-slate-500 block mb-2">OAuth code (manual)</label>
+                            <label htmlFor="authCode" className="text-xs font-bold uppercase text-slate-500 block mb-2">OAuth code (manual)</label>
                             <input
+                                id="authCode"
                                 value={authCode}
                                 onChange={(e) => setAuthCode(e.target.value)}
                                 className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-white"
@@ -200,8 +203,9 @@ export function Pipeline() {
                     </p>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <div className="sm:col-span-2">
-                            <label className="text-xs font-bold uppercase text-slate-500 block mb-2">Project path (.vroid)</label>
+                            <label htmlFor="projectPath" className="text-xs font-bold uppercase text-slate-500 block mb-2">Project path (.vroid)</label>
                             <input
+                                id="projectPath"
                                 value={projectPath}
                                 onChange={(e) => setProjectPath(e.target.value)}
                                 placeholder="D:\avatars\mychar.vroid"
@@ -209,8 +213,9 @@ export function Pipeline() {
                             />
                         </div>
                         <div>
-                            <label className="text-xs font-bold uppercase text-slate-500 block mb-2">Depot entry id</label>
+                            <label htmlFor="depotId" className="text-xs font-bold uppercase text-slate-500 block mb-2">Depot entry id</label>
                             <input
+                                id="depotId"
                                 value={depotId}
                                 onChange={(e) => setDepotId(e.target.value)}
                                 placeholder="From depot list"
@@ -243,8 +248,9 @@ export function Pipeline() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div>
-                        <label className="text-xs font-bold uppercase text-slate-500 block mb-2">Register file path</label>
+                        <label htmlFor="sourcePath" className="text-xs font-bold uppercase text-slate-500 block mb-2">Register file path</label>
                         <input
+                            id="sourcePath"
                             value={sourcePath}
                             onChange={(e) => setSourcePath(e.target.value)}
                             placeholder=".vrm or .vroid path"
@@ -310,8 +316,9 @@ export function Pipeline() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div>
-                        <label className="text-xs font-bold uppercase text-slate-500 block mb-2">VRM filename</label>
+                        <label htmlFor="vrmName" className="text-xs font-bold uppercase text-slate-500 block mb-2">VRM filename</label>
                         <input
+                            id="vrmName"
                             value={vrmName}
                             onChange={(e) => setVrmName(e.target.value)}
                             className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-white"
@@ -342,6 +349,7 @@ export function Pipeline() {
                     {steps.length > 0 && (
                         <ul className="text-sm space-y-1 text-slate-300">
                             {steps.map((s, i) => (
+                                // biome-ignore lint/suspicious/noArrayIndexKey: steps have no id and never change order
                                 <li key={i}>
                                     <span className={s.success !== false ? 'text-emerald-400' : 'text-red-400'}>
                                         {s.success !== false ? 'OK' : 'FAIL'}

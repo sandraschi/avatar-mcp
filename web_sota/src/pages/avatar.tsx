@@ -18,6 +18,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { cn } from "@/common/utils";
+import { BACKEND_PORT } from "@/lib/api";
 import {
   blendPose,
   clipPose,
@@ -845,7 +846,7 @@ export function Avatar() {
             </div>
             {backendOk === false && (
               <p className="mt-2 text-xs text-amber-400/90">
-                Backend not reachable on :10793, so only the sample and dropped
+                Backend not reachable on :{BACKEND_PORT}, so only the sample and dropped
                 files are available.
               </p>
             )}
