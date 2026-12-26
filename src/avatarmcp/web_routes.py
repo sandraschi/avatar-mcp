@@ -167,7 +167,7 @@ async def visualizer_report(report: dict[str, Any] = Body(...)):
 async def visualizer():
     srv = get_server()
     osc = getattr(srv, "osc_manager", None) if srv else None
-    osc_active = bool(getattr(osc, "enabled", False))
+    osc_active = getattr(osc, "osc_client", None) is not None
     report = web_state.viewer_report or {}
     at = web_state.viewer_report_at
     fresh = at is not None and time.time() - at < 5

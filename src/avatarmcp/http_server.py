@@ -52,6 +52,8 @@ async def lifespan(app: FastAPI):
     # We don't call mcp_srv.mcp.run() because that's for stdio/sse blocking.
     # Instead we call the internal start() which sets up managers.
     await mcp_srv.start()
+    # start() leaves OSC to the MCP lifespan, which does not run here. Only the sender is needed: no port is opened.
+    await mcp_srv.osc_manager.initialize()
 
     if hasattr(mcp_srv, "_register_tools"):
         mcp_srv._register_tools()
@@ -252,9 +254,8 @@ async def get_status():
     active_count = len(mcp_srv.loaded_models)
     payload = {
         "active_avatars": active_count,
-        "unity_engine": "connected" if mcp_srv.osc_manager.enabled else "not_connected",
-        "vrchat_bridge": "active" if mcp_srv.osc_manager.initialized else "idle",
-        "osc_pipeline": "streaming" if mcp_srv.osc_manager.enabled else "idle",
+        # OSC is one way: the backend knows whether it can send, never whether Unity or VRChat listens.
+        "osc_output": "on" if mcp_srv.osc_manager.osc_client else "off",
         "active_model_id": mcp_srv.active_model_id,
         "models": [
             {"id": mid, "name": getattr(model, "metadata", {}).get("name") or getattr(model, "model_id", mid)}

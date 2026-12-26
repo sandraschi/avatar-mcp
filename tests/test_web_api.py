@@ -1,11 +1,13 @@
 """Tests for the web UI endpoints (web_routes), shared state (web_state) and activity log."""
 
+import socket
 import subprocess
 import sys
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from pythonosc.osc_message import OscMessage
 
 import avatarmcp
 from avatarmcp import http_server, web_routes
@@ -49,7 +51,7 @@ def state(monkeypatch):
 @pytest.fixture
 def mcp(monkeypatch):
     fake = FakeMCP()
-    srv = SimpleNamespace(mcp=fake, osc_manager=SimpleNamespace(enabled=True))
+    srv = SimpleNamespace(mcp=fake, osc_manager=SimpleNamespace(osc_client=object()))
     monkeypatch.setattr(web_routes, "get_server", lambda: srv)
     return fake
 
@@ -342,6 +344,21 @@ def test_execute_reaches_the_real_tool_and_returns_its_dict(client, monkeypatch,
     assert res.status_code == 200, res.text
     assert isinstance(res.json()["result"], dict)
     assert res.json()["result"]["success"] is True
+
+
+def test_the_web_backend_really_sends_osc(monkeypatch):
+    """The status said "streaming" while no sender existed, so nothing ever left the backend."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.settimeout(5)
+        config = avatarmcp.server.OSCConfig(client_port=listener.getsockname()[1])
+        monkeypatch.setattr(avatarmcp.server, "OSCConfig", lambda: config)
+        with TestClient(http_server.app) as client:
+            assert client.get("/api/v1/status").json()["osc_output"] == "on"
+            assert http_server.mcp_srv._send_osc_message("/unity/avatar/expression", "happy", 0.5)
+            message = OscMessage(listener.recv(4096))
+    assert message.address == "/unity/avatar/expression"
+    assert message.params == ["happy", 0.5]
 
 
 def test_importing_the_package_leaves_stdout_alone():

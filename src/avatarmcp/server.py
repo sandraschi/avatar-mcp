@@ -55,6 +55,18 @@ def oscmethod(address_pattern):
     return decorator
 
 
+class OSCSender:
+    """UDP sender that takes any number of values; python-osc's client takes exactly one argument."""
+
+    def __init__(self, address: str, port: int):
+        from pythonosc.udp_client import SimpleUDPClient
+
+        self._client = SimpleUDPClient(address, port)
+
+    def send_message(self, address: str, *values) -> None:
+        self._client.send_message(address, list(values))
+
+
 class OSCManager:
     def __init__(self, osc_config: OSCConfig | None = None, enabled: bool = True):
         self.enabled = enabled
@@ -77,7 +89,6 @@ class OSCManager:
         try:
             from pythonosc.dispatcher import Dispatcher
             from pythonosc.osc_server import AsyncIOOSCUDPServer
-            from pythonosc.udp_client import SimpleUDPClient
 
             self.dispatcher = Dispatcher()
             # Use get_running_loop() as this is called within a running loop
@@ -86,7 +97,7 @@ class OSCManager:
                 self.dispatcher,
                 loop=asyncio.get_running_loop(),
             )
-            self.osc_client = SimpleUDPClient(self.osc_config.client_address, self.osc_config.client_port)
+            self.osc_client = OSCSender(self.osc_config.client_address, self.osc_config.client_port)
 
             self.dispatcher.map("/*", self._handle_osc_message)
             self.initialized = True
